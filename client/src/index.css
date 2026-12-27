@@ -7,11 +7,18 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #EEF0F4;
-    color: #0F172A;
-    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    background-color: #E8ECF0;
+    color: #242D35;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "liga" 0;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #0B141D;
+    color: #F5F6F7;
   }
 
   body {
@@ -36,9 +43,54 @@
   }
 }
 
+/* Signature Figma Brand Gradients (Light + Dark mode matched) */
+.bg-monex-gradient {
+  background-image: linear-gradient(226deg, #2FDAFF 0%, #0E33F3 100%);
+}
+
+.dark .bg-monex-gradient {
+  background-image: linear-gradient(226deg, #2F51FF 0%, #0E33F3 100%);
+}
+
+.bg-monex-cta {
+  background-image: linear-gradient(188deg, #2FDAFF 0%, #0E33F3 100%);
+}
+
+.dark .bg-monex-cta {
+  background-image: linear-gradient(188deg, #2F51FF 0%, #0E33F3 100%);
+}
+
+.bg-monex-fab {
+  background-image: linear-gradient(222deg, #2FDAFF 0%, #0E33F3 100%);
+}
+
+.dark .bg-monex-fab {
+  background-image: linear-gradient(222deg, #2F51FF 0%, #0E33F3 100%);
+}
+
+.bg-monex-orb {
+  background-image: linear-gradient(215deg, #2FDAFF 0%, #1262FB 52%, #0E33F3 100%);
+}
+
+.dark .bg-monex-orb {
+  background-image: linear-gradient(215deg, #2F51FF 0%, #1262FB 55%, #0E33F3 100%);
+}
+
+@layer components {
+  /* Figma Focus Ring (#37ABFF border + #1890FF33 spread) */
+  .monex-input {
+    @apply bg-[#F5F6F7] dark:bg-[#242D35] border border-[#DCDFE3] dark:border-[#3E4C59] rounded-[14px] text-[#242D35] dark:text-[#F5F6F7] placeholder:text-[#9BA1A8] transition-all;
+  }
+
+  .monex-input:focus {
+    @apply bg-white dark:bg-[#0F1B26] border-[#37ABFF] outline-none;
+    box-shadow: 0px 0px 0px 2px rgba(24, 144, 255, 0.22);
+  }
+}
+
 /* Tabular number font setting for financial precision */
 .font-tabular, .tabular-nums, [class*="font-tabular"] {
-  font-feature-settings: "tnum" 1;
+  font-feature-settings: "tnum" 1, "liga" 0;
   font-variant-numeric: tabular-nums;
 }
 

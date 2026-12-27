@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth, AuthProvider } from './context/AuthContext.tsx';
 import { DialogProvider, useDialog } from './context/DialogContext.tsx';
+import { ThemeProvider } from './context/ThemeContext.tsx';
 import { api, BillingCycle, ExpensePool, Expense, SettlementMatrix } from './lib/api.ts';
 import { PinLogin } from './components/PinLogin.tsx';
 import { TopBar, BottomNav, TabType } from './components/Navigation.tsx';
@@ -89,6 +90,11 @@ const MainApp: React.FC = () => {
     return () => window.clearTimeout(fadeTimer);
   }, [splashPhase]);
 
+  const handleOpenNewExpense = () => {
+    setExpenseToEdit(null);
+    setIsAddExpenseOpen(true);
+  };
+
   const handleDeleteExpense = async (id: string) => {
     try {
       await api.expenses.delete(id);
@@ -116,7 +122,7 @@ const MainApp: React.FC = () => {
     return (
       <>
         {splashOverlay}
-        <div className="min-h-screen bg-[#EEF0F4] flex justify-center text-[#0F172A]">
+        <div className="min-h-screen bg-[#E8ECF0] dark:bg-[#0B141D] flex justify-center text-[#242D35] dark:text-[#F5F6F7]">
           <PinLogin />
         </div>
       </>
@@ -129,100 +135,105 @@ const MainApp: React.FC = () => {
   return (
     <>
       {splashOverlay}
-      <div className="min-h-screen bg-[#EEF0F4] flex justify-center text-[#0F172A] antialiased selection:bg-[#3346D3]/15">
-      <div
-        id="app-container"
-        className="w-full max-w-[430px] min-h-screen bg-[#F6F7F9] flex flex-col relative shadow-[0_12px_40px_-8px_rgba(15,23,42,0.12)] sm:border-x sm:border-[#E6E8EC] overflow-x-hidden"
-      >
-        {/* Persistent Global Top Bar */}
-        <TopBar
-          activeCycle={cycle}
-          currentTab={currentTab}
-          onSelectTab={(tab) => setCurrentTab(tab)}
-          showBack={currentTab !== 'dashboard'}
-          onBack={() => setCurrentTab('dashboard')}
-        />
+      <div className="min-h-screen bg-[#E8ECF0] dark:bg-[#0B141D] flex justify-center text-[#242D35] dark:text-[#F5F6F7] antialiased selection:bg-[#0E33F3]/15">
+        <div
+          id="app-container"
+          className="w-full max-w-[430px] min-h-screen bg-[#F5F6F7] dark:bg-[#242D35] flex flex-col relative shadow-[0_12px_48px_-8px_rgba(15,27,38,0.16)] dark:shadow-[0_12px_48px_-8px_rgba(0,0,0,0.6)] sm:border-x sm:border-[#DCDFE3]/70 dark:sm:border-[#32414F]/80 overflow-x-hidden transition-colors duration-200"
+        >
+          {/* Persistent Glass Top Bar */}
+          <TopBar
+            activeCycle={cycle}
+            currentTab={currentTab}
+            onSelectTab={(tab) => setCurrentTab(tab)}
+            showBack={currentTab !== 'dashboard'}
+            onBack={() => setCurrentTab('dashboard')}
+          />
 
-        {/* Offline Banner Pill */}
-        {!isOnline && (
-          <div className="fixed top-[68px] left-0 right-0 z-30 max-w-[430px] mx-auto bg-[#FEF3E2] border-b border-[#B45309]/20 px-3 py-1.5 text-center text-xs text-[#B45309] font-semibold flex items-center justify-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#D92D20] animate-pulse" />
-            <span>Offline Mode · Displaying local cached ledger</span>
-          </div>
-        )}
-
-        {/* View Switcher */}
-        <main className="flex-1 flex flex-col">
-          {currentTab === 'dashboard' && (
-            <Dashboard
-              cycle={cycle}
-              pools={pools}
-              memberSummary={memberSummary}
-              recentExpenses={expenses}
-              onOpenAddExpense={() => {
-                setExpenseToEdit(null);
-                setIsAddExpenseOpen(true);
-              }}
-              onNavigateToExpenses={() => setCurrentTab('expenses')}
-              onNavigateToSettlement={() => setCurrentTab('settlement')}
-            />
+          {/* Offline Banner Pill */}
+          {!isOnline && (
+            <div className="fixed top-[64px] left-0 right-0 z-30 max-w-[430px] mx-auto bg-[#FEF3E2] dark:bg-[#2E2312] border-b border-[#F79009]/25 px-3 py-1.5 text-center text-xs text-[#B45309] dark:text-[#FBBF24] font-semibold flex items-center justify-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#EF4E4E] animate-pulse" />
+              <span>Offline Mode · Displaying local cached ledger</span>
+            </div>
           )}
 
-          {currentTab === 'expenses' && (
-            <Expenses
-              expenses={expenses}
-              pools={pools}
-              cycle={cycle}
-              onDeleteExpense={handleDeleteExpense}
-              onEditExpense={(exp) => {
-                setExpenseToEdit(exp);
-                setIsAddExpenseOpen(true);
-              }}
-            />
-          )}
+          {/* View Switcher */}
+          <main className="flex-1 flex flex-col">
+            {currentTab === 'dashboard' && (
+              <Dashboard
+                cycle={cycle}
+                pools={pools}
+                memberSummary={memberSummary}
+                recentExpenses={expenses}
+                onOpenAddExpense={handleOpenNewExpense}
+                onNavigateToExpenses={() => setCurrentTab('expenses')}
+                onNavigateToSettlement={() => setCurrentTab('settlement')}
+              />
+            )}
 
-          {currentTab === 'settlement' && (
-            <Settlement
-              matrix={settlementMatrix}
-              onCycleClosed={fetchData}
-            />
-          )}
+            {currentTab === 'expenses' && (
+              <Expenses
+                expenses={expenses}
+                pools={pools}
+                cycle={cycle}
+                onDeleteExpense={handleDeleteExpense}
+                onEditExpense={(exp) => {
+                  setExpenseToEdit(exp);
+                  setIsAddExpenseOpen(true);
+                }}
+              />
+            )}
 
-          {currentTab === 'profile' && (
-            <ProfilePage onLogout={logout} pools={pools} cycle={cycle} onDataChanged={fetchData} />
-          )}
-        </main>
+            {currentTab === 'settlement' && (
+              <Settlement
+                matrix={settlementMatrix}
+                onCycleClosed={fetchData}
+              />
+            )}
 
-        {/* Add/Edit Expense Bottom Sheet Modal */}
-        <AddExpenseModal
-          isOpen={isAddExpenseOpen}
-          onClose={() => {
-            setIsAddExpenseOpen(false);
-            setExpenseToEdit(null);
-          }}
-          pools={pools}
-          onExpenseAdded={fetchData}
-          expenseToEdit={expenseToEdit}
-        />
+            {currentTab === 'profile' && (
+              <ProfilePage
+                onLogout={logout}
+                pools={pools}
+                cycle={cycle}
+                onDataChanged={fetchData}
+              />
+            )}
+          </main>
 
-        {/* Fixed Bottom Navigation */}
-        <BottomNav
-          currentTab={currentTab}
-          onSelectTab={(tab) => setCurrentTab(tab)}
-          activeCycle={cycle}
-        />
+          {/* Add/Edit Expense Sheet Modal */}
+          <AddExpenseModal
+            isOpen={isAddExpenseOpen}
+            onClose={() => {
+              setIsAddExpenseOpen(false);
+              setExpenseToEdit(null);
+            }}
+            pools={pools}
+            onExpenseAdded={fetchData}
+            expenseToEdit={expenseToEdit}
+          />
+
+          {/* Fixed Bottom Navigation with Raised Center Gradient FAB */}
+          <BottomNav
+            currentTab={currentTab}
+            onSelectTab={(tab) => setCurrentTab(tab)}
+            onOpenAddExpense={handleOpenNewExpense}
+            activeCycle={cycle}
+          />
+        </div>
       </div>
-    </div>
     </>
   );
 };
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <DialogProvider>
-        <MainApp />
-      </DialogProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <DialogProvider>
+          <MainApp />
+        </DialogProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };

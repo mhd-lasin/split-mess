@@ -1,8 +1,10 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useDialog } from '../context/DialogContext.tsx';
+import { useTheme } from '../context/ThemeContext.tsx';
 import { api, User, ExpensePool, BillingCycle } from '../lib/api.ts';
 import { getInitials } from '../lib/format.ts';
+import { AppIcon } from '../components/AppIcon.tsx';
 
 interface ProfilePageProps {
   onLogout: () => void;
@@ -11,11 +13,11 @@ interface ProfilePageProps {
   onDataChanged?: () => void;
 }
 
-const POOL_CHIP_STYLE: Record<string, { icon: string; iconColor: string }> = {
-  MESS: { icon: 'shopping_basket', iconColor: 'text-[#3346D3]' },
-  GAS: { icon: 'local_fire_department', iconColor: 'text-[#B45309]' },
-  WATER: { icon: 'water_drop', iconColor: 'text-sky-600' },
-  MAINTENANCE: { icon: 'build', iconColor: 'text-[#12805C]' },
+const POOL_CHIP_ICON: Record<string, string> = {
+  MESS: 'shopping_basket',
+  GAS: 'local_fire_department',
+  WATER: 'water_drop',
+  MAINTENANCE: 'build',
 };
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({
@@ -26,6 +28,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 }) => {
   const { user, updateUser, refreshUser } = useAuth();
   const { confirm } = useDialog();
+  const { theme, setTheme } = useTheme();
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const [members, setMembers] = useState<User[]>([]);
@@ -253,135 +256,180 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const myEnrolledPools = user?.enrolledPools || [];
 
   return (
-    <div className="flex-1 flex flex-col relative w-full pt-[68px] pb-24 px-5 bg-[#F6F7F9] max-w-[430px] mx-auto">
-      <div className="flex flex-col w-full space-y-4 pt-4 pb-6">
-        {/* Status Toast */}
+    <div className="flex-1 flex flex-col relative w-full pt-[64px] bg-[#F5F6F7] dark:bg-[#242D35] max-w-[430px] mx-auto transition-colors duration-200">
+      {/* 1. Upper Identity Header */}
+      <div className="px-5 pt-6 pb-6 flex flex-col items-center text-center">
         {statusToast && (
           <div
             id="status-toast"
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 border ${
+            className={`w-full mb-4 px-4 py-3 rounded-[14px] text-xs font-semibold flex items-center gap-2 border ${
               statusToast.type === 'error'
-                ? 'bg-[#FEECEB] border-[#D92D20]/20 text-[#D92D20]'
+                ? 'bg-[#EF4E4E]/12 border-[#EF4E4E]/25 text-[#EF4E4E]'
                 : statusToast.type === 'success'
-                ? 'bg-[#0F172A] border-slate-800 text-white'
-                : 'bg-white border-[#E6E8EC] text-[#0F172A]'
+                ? 'bg-[#0F1B26] dark:bg-white border-transparent text-white dark:text-[#242D35]'
+                : 'bg-white dark:bg-[#0F1B26] border-[#DCDFE3] dark:border-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7]'
             }`}
           >
-            <span className="material-symbols-outlined text-[16px]">
-              {statusToast.type === 'error'
-                ? 'error'
-                : statusToast.type === 'success'
-                ? 'check_circle'
-                : 'info'}
-            </span>
+            <AppIcon
+              name={
+                statusToast.type === 'error'
+                  ? 'error'
+                  : statusToast.type === 'success'
+                  ? 'check_circle'
+                  : 'info'
+              }
+              size={16}
+            />
             <span>{statusToast.message}</span>
           </div>
         )}
 
-        {/* 1. Profile Identity Card */}
-        <div className="w-full bg-white rounded-2xl p-5 border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col items-center text-center">
-          <div className="relative mb-3">
-            <div className="w-[72px] h-[72px] rounded-[20px] bg-[#F1F5F9] text-[#0F172A] ring-1 ring-[#E2E8F0] flex items-center justify-center text-[22px] font-bold tracking-tight overflow-hidden">
-              {user?.avatar_url ? (
-                <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
-              ) : (
-                <span>{getInitials(user?.name)}</span>
-              )}
-            </div>
-            <input
-              type="file"
-              ref={avatarInputRef}
-              accept="image/*"
-              className="hidden"
-              onChange={handleAvatarFileChange}
-            />
-            <button
-              type="button"
-              aria-label="Change profile photo"
-              onClick={() => avatarInputRef.current?.click()}
-              disabled={isUploadingAvatar}
-              className="absolute -bottom-1 -right-1 w-7 h-7 bg-white text-[#0F172A] border border-[#E2E8F0] shadow-sm rounded-full flex items-center justify-center hover:bg-[#F8FAFC] active:scale-95 transition-colors"
-              title="Upload / Change Profile Picture"
-            >
-              <span className="material-symbols-outlined text-[15px]">photo_camera</span>
-            </button>
-          </div>
-
-          <h2 className="text-[18px] font-bold text-[#0F172A] tracking-[-0.02em] leading-tight">
-            {user?.name}
-          </h2>
-          <p className="text-[12.5px] font-medium text-[#64748B] mt-0.5">
-            {isAdmin ? 'Shared Room Admin' : 'Room Member'}
-          </p>
-
-          <div className="flex items-center gap-3 mt-3">
-            <button
-              type="button"
-              onClick={() => avatarInputRef.current?.click()}
-              className="text-[12px] font-semibold text-[#3346D3] hover:text-[#2736B0] flex items-center gap-1 transition-colors"
-            >
-              <span className="material-symbols-outlined text-[14px]">upload</span>
-              <span>{user?.avatar_url ? 'Change photo' : 'Upload photo'}</span>
-            </button>
-            {user?.avatar_url && (
-              <button
-                type="button"
-                onClick={handleRemoveAvatar}
-                className="text-[12px] font-semibold text-[#D92D20] hover:opacity-80 flex items-center gap-1 transition-opacity"
-              >
-                <span className="material-symbols-outlined text-[14px]">delete</span>
-                <span>Remove</span>
-              </button>
+        <div className="relative mb-3">
+          <div className="w-[80px] h-[80px] rounded-full bg-monex-gradient text-white shadow-monex-brand ring-4 ring-white dark:ring-[#0F1B26] flex items-center justify-center text-[24px] font-bold tracking-tight overflow-hidden">
+            {user?.avatar_url ? (
+              <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
+            ) : (
+              <span>{getInitials(user?.name)}</span>
             )}
           </div>
+          <input
+            type="file"
+            ref={avatarInputRef}
+            accept="image/*"
+            className="hidden"
+            onChange={handleAvatarFileChange}
+          />
+          <button
+            type="button"
+            aria-label="Change profile photo"
+            onClick={() => avatarInputRef.current?.click()}
+            disabled={isUploadingAvatar}
+            className="absolute -bottom-0.5 -right-0.5 w-8 h-8 bg-white dark:bg-[#0F1B26] text-[#242D35] dark:text-[#F5F6F7] border border-[#DCDFE3] dark:border-[#3E4C59] shadow-sm rounded-full flex items-center justify-center active:scale-95 transition-all"
+            title="Upload / Change Profile Picture"
+          >
+            <AppIcon name="photo_camera" size={15} />
+          </button>
         </div>
 
-        {/* 2. Personal Details Card */}
-        <div className="w-full bg-white rounded-2xl p-4 border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
+        <h2 className="text-[20px] font-semibold text-[#242D35] dark:text-[#F5F6F7] leading-tight">
+          {user?.name}
+        </h2>
+        <p className="text-[13px] text-[#6B7580] dark:text-[#B0B8BF] mt-0.5">
+          {isAdmin ? 'Shared Room Admin' : 'Room Member'}
+        </p>
+
+        <div className="flex items-center gap-4 mt-3">
+          <button
+            type="button"
+            onClick={() => avatarInputRef.current?.click()}
+            className="text-[12.5px] font-semibold text-[#0E33F3] dark:text-[#2FDAFF] flex items-center gap-1"
+          >
+            <AppIcon name="upload" size={14} />
+            <span>{user?.avatar_url ? 'Change photo' : 'Upload photo'}</span>
+          </button>
+          {user?.avatar_url && (
+            <button
+              type="button"
+              onClick={handleRemoveAvatar}
+              className="text-[12.5px] font-semibold text-[#EF4E4E] flex items-center gap-1"
+            >
+              <AppIcon name="delete" size={14} />
+              <span>Remove</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 2. Elevated Rounded White / Night Sheet */}
+      <div className="flex-1 bg-white dark:bg-[#0F1B26] rounded-t-[24px] px-6 pt-6 pb-28 space-y-6 transition-colors duration-200">
+        {/* Appearance Theme Switcher (Figma Visual Design Light / Dark!) */}
+        <section className="rounded-[20px] bg-[#F5F6F7] dark:bg-[#182634] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-[14px] font-bold text-[#0F172A] tracking-[-0.01em]">
+            <div>
+              <h3 className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                Appearance
+              </h3>
+              <p className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF]">
+                Switch between Day &amp; Night themes
+              </p>
+            </div>
+            <AppIcon name={theme === 'dark' ? 'dark_mode' : 'light_mode'} size={19} className="text-[#0E33F3] dark:text-[#2FDAFF]" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-[14px] bg-[#EBEEF0] dark:bg-[#242D35]">
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`h-9 rounded-[11px] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                theme === 'light'
+                  ? 'bg-monex-gradient text-white shadow-monex-brand'
+                  : 'text-[#6B7580] dark:text-[#B0B8BF]'
+              }`}
+            >
+              <AppIcon name="light_mode" size={15} />
+              <span>Light</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`h-9 rounded-[11px] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                theme === 'dark'
+                  ? 'bg-monex-gradient text-white shadow-monex-brand'
+                  : 'text-[#6B7580] dark:text-[#B0B8BF]'
+              }`}
+            >
+              <AppIcon name="dark_mode" size={15} />
+              <span>Dark</span>
+            </button>
+          </div>
+        </section>
+
+        {/* Personal Details */}
+        <section className="rounded-[20px] bg-[#F5F6F7] dark:bg-[#182634] p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
               Personal Details
             </h3>
             {!isEditingPhone && (
               <button
                 type="button"
                 onClick={() => setIsEditingPhone(true)}
-                className="inline-flex items-center gap-1 text-[#3346D3] hover:text-[#2736B0] text-[12px] font-semibold transition-colors"
+                className="inline-flex items-center gap-1 text-[#0E33F3] dark:text-[#2FDAFF] text-[12.5px] font-semibold"
               >
-                <span className="material-symbols-outlined text-[14px]">edit</span>
+                <AppIcon name="edit" size={14} />
                 <span>Edit</span>
               </button>
             )}
           </div>
 
-          <div className="pt-3 border-t border-[#F1F5F9]">
-            <label className="text-[11.5px] font-medium text-[#64748B] block">
+          <div className="pt-3 border-t border-[#DCDFE3]/70 dark:border-[#32414F]">
+            <label className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF] block">
               Mobile number
             </label>
             {isEditingPhone ? (
-              <div className="flex items-center gap-2 mt-1.5">
+              <div className="flex items-center gap-2 mt-2">
                 <input
                   type="text"
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value)}
-                  className="flex-1 h-10 px-3 rounded-[10px] bg-white border border-[#CBD5E1] text-[13px] font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#3346D3]/15 focus:border-[#3346D3]"
+                  className="monex-input flex-1 h-11 px-3.5 bg-white dark:bg-[#0F1B26] text-[13.5px] font-mono"
                 />
                 <button
                   type="button"
                   onClick={handleSavePhone}
-                  className="h-10 px-4 rounded-[10px] bg-[#3346D3] hover:bg-[#2736B0] text-white text-[12.5px] font-semibold transition-colors"
+                  className="h-11 px-4 rounded-[14px] bg-monex-cta text-white text-[13px] font-semibold shadow-monex-brand"
                 >
                   Save
                 </button>
               </div>
             ) : (
               <div className="flex items-center justify-between mt-1">
-                <span className="text-[14px] font-semibold text-[#0F172A] tabular-nums">
+                <span className="text-[14.5px] font-semibold text-[#242D35] dark:text-[#F5F6F7] tabular-nums">
                   {user?.phone ? `UAE · ${user.phone}` : 'Not set'}
                 </span>
                 {user?.phone && (
-                  <span className="text-[11.5px] font-medium text-[#12805C] flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px]">verified</span>
+                  <span className="text-[12px] font-semibold text-[#12B76A] flex items-center gap-1">
+                    <AppIcon name="verified" size={15} />
                     <span>Verified</span>
                   </span>
                 )}
@@ -389,45 +437,45 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             )}
           </div>
 
-          <div className="pt-3 border-t border-[#F1F5F9] space-y-2.5">
+          <div className="pt-3 border-t border-[#DCDFE3]/70 dark:border-[#32414F] space-y-2.5">
             <div className="flex items-baseline justify-between">
-              <span className="text-[11.5px] font-medium text-[#64748B]">
+              <span className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF]">
                 Active pool enrolments
               </span>
-              <span className="text-[12px] font-medium text-[#64748B] tabular-nums">
+              <span className="text-[12px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] tabular-nums">
                 {myEnrolledPools.length} of {pools.length || 4}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {myEnrolledPools.length === 0 ? (
-                <span className="col-span-2 text-xs text-[#64748B]">No active pools enrolled.</span>
+                <span className="col-span-2 text-xs text-[#6B7580] dark:text-[#B0B8BF]">
+                  No active pools enrolled.
+                </span>
               ) : (
                 myEnrolledPools.map((p) => {
-                  const style = POOL_CHIP_STYLE[p.code.toUpperCase()] || POOL_CHIP_STYLE.MESS;
+                  const icon = POOL_CHIP_ICON[p.code.toUpperCase()] || 'shopping_basket';
                   return (
                     <div
                       key={p.id}
-                      className="flex items-center gap-2 px-3 py-2 rounded-[10px] bg-white border border-[#E6E8EC] text-[#0F172A]"
+                      className="flex items-center gap-2 px-3 py-2.5 rounded-[12px] bg-white dark:bg-[#0F1B26] border border-[#DCDFE3]/80 dark:border-[#32414F] text-[#242D35] dark:text-[#F5F6F7]"
                     >
-                      <span className={`material-symbols-outlined text-[16px] shrink-0 ${style.iconColor}`}>
-                        {style.icon}
-                      </span>
-                      <span className="text-[12px] font-semibold truncate">{p.name}</span>
+                      <AppIcon name={icon} size={16} className="text-[#0E33F3] dark:text-[#2FDAFF]" />
+                      <span className="text-[12.5px] font-semibold truncate">{p.name}</span>
                     </div>
                   );
                 })
               )}
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* 3. Security PIN Card */}
-        <div className="w-full bg-white rounded-2xl p-4 border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3.5">
+        {/* Security PIN */}
+        <section className="rounded-[20px] bg-[#F5F6F7] dark:bg-[#182634] p-4 space-y-3.5">
           <div>
-            <h3 className="text-[14px] font-bold text-[#0F172A] tracking-[-0.01em] leading-tight">
+            <h3 className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
               Security PIN
             </h3>
-            <p className="text-[11.5px] text-[#64748B] leading-tight mt-0.5">
+            <p className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF] mt-0.5">
               4-digit authentication for ledger access
             </p>
           </div>
@@ -435,7 +483,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           <form onSubmit={handleChangeOwnPin} className="space-y-3">
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-[#64748B] block">
+                <label className="text-[12px] font-medium text-[#6B7580] dark:text-[#B0B8BF] block">
                   Current PIN
                 </label>
                 <input
@@ -445,13 +493,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   placeholder="••••"
                   value={currentPin}
                   onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, ''))}
-                  className="w-full h-10 px-3 rounded-[10px] bg-white border border-[#E2E8F0] text-sm font-mono tracking-widest text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#3346D3]/15 focus:border-[#3346D3] transition-colors"
+                  className="monex-input w-full h-11 px-3.5 bg-white dark:bg-[#0F1B26] text-sm font-mono tracking-widest"
                   required
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-[#64748B] block">
-                  New 4-digit PIN
+                <label className="text-[12px] font-medium text-[#6B7580] dark:text-[#B0B8BF] block">
+                  New PIN
                 </label>
                 <input
                   type="password"
@@ -460,7 +508,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   placeholder="••••"
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
-                  className="w-full h-10 px-3 rounded-[10px] bg-white border border-[#E2E8F0] text-sm font-mono tracking-widest text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#3346D3]/15 focus:border-[#3346D3] transition-colors"
+                  className="monex-input w-full h-11 px-3.5 bg-white dark:bg-[#0F1B26] text-sm font-mono tracking-widest"
                   required
                 />
               </div>
@@ -469,37 +517,37 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             <button
               type="submit"
               disabled={isChangingPin}
-              className="w-full h-10 rounded-[10px] bg-[#3346D3] hover:bg-[#2736B0] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.08)] active:scale-[0.98] transition-[background-color,transform] duration-150"
+              className="w-full h-12 rounded-[14px] bg-monex-cta text-white text-[14px] font-semibold uppercase tracking-[0.03em] shadow-monex-brand active:scale-[0.98] transition-all flex items-center justify-center gap-2"
             >
-              <span className="material-symbols-outlined text-[16px]">key</span>
+              <AppIcon name="key" size={16} />
               <span>{isChangingPin ? 'Updating PIN...' : 'Update Security PIN'}</span>
             </button>
           </form>
-        </div>
+        </section>
 
-        {/* 4. Admin: Roommates & Pools Management Card */}
+        {/* Admin: Roommates & Pools Management */}
         {isAdmin && (
-          <div className="w-full bg-white rounded-2xl border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
-            <div className="p-4 flex items-center justify-between gap-2 border-b border-[#F1F5F9]">
+          <section className="rounded-[20px] bg-[#F5F6F7] dark:bg-[#182634] overflow-hidden">
+            <div className="p-4 flex items-center justify-between gap-2 border-b border-[#DCDFE3]/70 dark:border-[#32414F]">
               <div>
-                <h3 className="text-[14px] font-bold text-[#0F172A] tracking-[-0.01em]">
+                <h3 className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
                   Roommates &amp; Pools ({members.filter((m) => m.is_active !== false).length})
                 </h3>
-                <p className="text-[11.5px] text-[#64748B] mt-0.5">
+                <p className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF] mt-0.5">
                   Manage members and pool allocations
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddMemberModal(true)}
-                className="h-8 px-3 rounded-[10px] bg-white border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC] text-[12px] font-semibold flex items-center gap-1 active:scale-95 transition-colors shrink-0"
+                className="h-9 px-3 rounded-[12px] bg-[#0E33F3] text-white text-[12px] font-semibold flex items-center gap-1 active:scale-95 transition-all shrink-0"
               >
-                <span className="material-symbols-outlined text-[15px] text-[#3346D3]">person_add</span>
+                <AppIcon name="person_add" size={15} />
                 <span>Add</span>
               </button>
             </div>
 
-            <div className="divide-y divide-[#F1F5F9]">
+            <div className="divide-y divide-[#DCDFE3]/60 dark:divide-[#32414F]">
               {members.map((member) => {
                 const enrolledIds = new Set((member.enrolledPools || []).map((p) => p.id));
                 const isInactive = member.is_active === false;
@@ -510,34 +558,30 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                     className={`p-4 space-y-3 ${isInactive ? 'opacity-60' : ''}`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`w-9 h-9 rounded-[10px] flex items-center justify-center font-semibold text-xs shrink-0 ${
+                          className={`w-10 h-10 rounded-[12px] flex items-center justify-center font-semibold text-xs shrink-0 ${
                             member.id === user?.id
-                              ? 'bg-[#F1F5F9] text-[#0F172A] ring-1 ring-[#E2E8F0]'
-                              : isInactive
-                              ? 'bg-slate-100 text-slate-400'
-                              : 'bg-[#F8FAFC] text-[#475569] ring-1 ring-[#E6E8EC]'
+                              ? 'bg-monex-gradient text-white'
+                              : 'bg-[#EBEEF0] dark:bg-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7]'
                           }`}
                         >
                           {getInitials(member.name)}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[13px] font-semibold text-[#0F172A] truncate">
+                            <span className="text-[14px] font-semibold text-[#242D35] dark:text-[#F5F6F7] truncate">
                               {member.name}
                             </span>
-                            <span className="text-[11.5px] font-medium text-[#64748B]">
+                            <span className="text-[11.5px] text-[#6B7580] dark:text-[#B0B8BF]">
                               · {member.role === 'admin' ? 'Admin' : 'Member'}
                             </span>
                             {isInactive && (
-                              <span className="text-[11px] font-medium text-[#94A3B8]">
-                                · Archived
-                              </span>
+                              <span className="text-[11px] text-[#9BA1A8]">· Archived</span>
                             )}
                           </div>
                           {member.phone && (
-                            <p className="text-[11.5px] text-[#64748B] tabular-nums mt-0.5">
+                            <p className="text-[12px] text-[#6B7580] dark:text-[#9BA1A8] tabular-nums mt-0.5">
                               {member.phone}
                             </p>
                           )}
@@ -552,7 +596,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                               setResetTarget(member);
                               setResetPinValue('');
                             }}
-                            className="h-7 px-2.5 rounded-[8px] bg-white border border-[#E2E8F0] text-[#0F172A] text-[11px] font-semibold hover:bg-[#F8FAFC] active:scale-95 transition-colors"
+                            className="h-7 px-2.5 rounded-[8px] bg-white dark:bg-[#0F1B26] border border-[#DCDFE3] dark:border-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7] text-[11px] font-semibold"
                           >
                             Reset PIN
                           </button>
@@ -561,10 +605,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                           <button
                             type="button"
                             onClick={() => handleToggleMemberStatus(member)}
-                            className={`h-7 px-2.5 rounded-[8px] text-[11px] font-semibold active:scale-95 transition-colors ${
+                            className={`h-7 px-2.5 rounded-[8px] text-[11px] font-semibold ${
                               isInactive
-                                ? 'text-[#12805C] hover:bg-[#E7F5EE]'
-                                : 'text-[#D92D20] hover:bg-[#FEECEB]'
+                                ? 'text-[#12B76A] hover:bg-[#12B76A]/10'
+                                : 'text-[#EF4E4E] hover:bg-[#EF4E4E]/10'
                             }`}
                           >
                             {isInactive ? 'Restore' : 'Remove'}
@@ -583,10 +627,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                               key={pool.id}
                               type="button"
                               onClick={() => handleTogglePool(member, pool.id, active)}
-                              className={`inline-flex items-center px-2.5 h-6 rounded-[8px] text-[11px] font-semibold border transition-colors ${
+                              className={`inline-flex items-center px-2.5 h-7 rounded-[8px] text-[11.5px] font-semibold border transition-colors ${
                                 active
-                                  ? 'bg-[#EEF0FB] border-[#DDE2F7] text-[#3346D3]'
-                                  : 'bg-white border-[#E6E8EC] text-[#94A3B8] line-through'
+                                  ? 'bg-[#0E33F3]/12 border-[#0E33F3]/25 text-[#0E33F3] dark:text-[#2FDAFF]'
+                                  : 'bg-white dark:bg-[#0F1B26] border-[#DCDFE3] dark:border-[#3E4C59] text-[#9BA1A8] line-through'
                               }`}
                             >
                               {shortLabel}
@@ -599,11 +643,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 );
               })}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* 5. Logout Button */}
-        <div className="w-full space-y-2.5 pt-1">
+        {/* Sign Out */}
+        <section className="space-y-3 pt-1">
           <button
             type="button"
             onClick={async () => {
@@ -618,41 +662,43 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 onLogout();
               }
             }}
-            className="w-full h-10 rounded-[10px] bg-white hover:bg-[#FEECEB] text-[#D92D20] border border-[#FECACA] text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] active:scale-[0.98] transition-colors"
+            className="w-full h-12 rounded-[14px] bg-[#EF4E4E]/10 hover:bg-[#EF4E4E]/15 text-[#EF4E4E] border border-[#EF4E4E]/25 text-[14px] font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
           >
-            <span className="material-symbols-outlined text-[17px]">logout</span>
+            <AppIcon name="logout" size={17} />
             <span>Sign Out</span>
           </button>
-          <p className="text-center text-[11px] font-medium text-[#94A3B8]">
-            Split Mess · Shared Room Ledger
+          <p className="text-center text-[11.5px] text-[#9BA1A8]">
+            Split Mess · Shared Room Expense Ledger
           </p>
-        </div>
+        </section>
       </div>
 
       {/* Add Member Modal (Admin) */}
       {showAddMemberModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#0F172A]/50 backdrop-blur-[2.5px] flex items-center justify-center p-5"
+          className="fixed inset-0 z-50 bg-[#0F1B26]/60 backdrop-blur-[3px] flex items-center justify-center p-5"
           onClick={() => setShowAddMemberModal(false)}
         >
           <div
-            className="bg-white w-full max-w-sm rounded-2xl border border-[#E6E8EC] p-5 shadow-2xl space-y-4"
+            className="bg-white dark:bg-[#0F1B26] w-full max-w-sm rounded-[24px] border border-[#DCDFE3] dark:border-[#3E4C59] p-5 shadow-monex-card dark:shadow-monex-dark space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-[#E6E8EC]">
-              <h3 className="text-base font-bold text-[#0F172A]">Add New Roommate</h3>
+            <div className="flex items-center justify-between pb-3 border-b border-[#EBEEF0] dark:border-[#242D35]">
+              <h3 className="text-[16px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                Add New Roommate
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowAddMemberModal(false)}
-                className="w-8 h-8 rounded-full bg-[#F6F7F9] text-[#64748B] flex items-center justify-center"
+                className="w-8 h-8 rounded-full border border-[#B0B8BF]/70 dark:border-[#3E4C59] text-[#6B7580] dark:text-[#B0B8BF] flex items-center justify-center"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <AppIcon name="close" size={17} />
               </button>
             </div>
 
-            <form onSubmit={handleCreateMember} className="flex flex-col gap-3">
+            <form onSubmit={handleCreateMember} className="flex flex-col gap-3.5">
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block mb-1">
+                <label className="text-[12.5px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] block mb-1">
                   Full Name *
                 </label>
                 <input
@@ -661,12 +707,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   placeholder="Roommate full name"
                   value={newMemberName}
                   onChange={(e) => setNewMemberName(e.target.value)}
-                  className="w-full h-10 px-3 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]"
+                  className="monex-input w-full h-11 px-3.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block mb-1">
+                <label className="text-[12.5px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] block mb-1">
                   Initial 4-Digit PIN *
                 </label>
                 <input
@@ -677,12 +723,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   placeholder="4 digits"
                   value={newMemberPin}
                   onChange={(e) => setNewMemberPin(e.target.value.replace(/\D/g, ''))}
-                  className="w-full h-10 px-3 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl text-sm font-mono tracking-widest text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]"
+                  className="monex-input w-full h-11 px-3.5 text-sm font-mono tracking-widest"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block mb-1">
+                <label className="text-[12.5px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] block mb-1">
                   Phone Number (Optional)
                 </label>
                 <input
@@ -690,13 +736,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   placeholder="+971 50 000 0000"
                   value={newMemberPhone}
                   onChange={(e) => setNewMemberPhone(e.target.value)}
-                  className="w-full h-10 px-3 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl text-sm font-mono text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]"
+                  className="monex-input w-full h-11 px-3.5 text-sm font-mono"
                 />
               </div>
 
               {pools.length > 0 && (
                 <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block mb-1.5">
+                  <label className="text-[12.5px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] block mb-1.5">
                     Enrolled Expense Pools
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -711,10 +757,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                               checked ? prev.filter((id) => id !== p.id) : [...prev, p.id]
                             )
                           }
-                          className={`text-xs px-2.5 py-1 rounded-full font-bold ${
+                          className={`text-xs px-3 py-1.5 rounded-full font-semibold ${
                             checked
-                              ? 'bg-[#3346D3] text-white'
-                              : 'bg-[#F6F7F9] border border-[#E6E8EC] text-[#64748B]'
+                              ? 'bg-[#0E33F3] text-white'
+                              : 'bg-[#F5F6F7] dark:bg-[#242D35] border border-[#DCDFE3] dark:border-[#3E4C59] text-[#6B7580] dark:text-[#B0B8BF]'
                           }`}
                         >
                           {p.code}
@@ -726,17 +772,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               )}
 
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block mb-1.5">
+                <label className="text-[12.5px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] block mb-1.5">
                   Role
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setNewMemberRole('member')}
-                    className={`h-9 rounded-xl text-xs font-bold border ${
+                    className={`h-10 rounded-[12px] text-xs font-semibold border ${
                       newMemberRole === 'member'
-                        ? 'bg-[#3346D3] text-white border-[#3346D3]'
-                        : 'bg-[#F6F7F9] text-[#64748B] border-[#E6E8EC]'
+                        ? 'bg-[#0E33F3] text-white border-[#0E33F3]'
+                        : 'bg-[#F5F6F7] dark:bg-[#242D35] text-[#6B7580] dark:text-[#B0B8BF] border-[#DCDFE3] dark:border-[#3E4C59]'
                     }`}
                   >
                     Member
@@ -744,10 +790,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   <button
                     type="button"
                     onClick={() => setNewMemberRole('admin')}
-                    className={`h-9 rounded-xl text-xs font-bold border ${
+                    className={`h-10 rounded-[12px] text-xs font-semibold border ${
                       newMemberRole === 'admin'
-                        ? 'bg-[#3346D3] text-white border-[#3346D3]'
-                        : 'bg-[#F6F7F9] text-[#64748B] border-[#E6E8EC]'
+                        ? 'bg-[#0E33F3] text-white border-[#0E33F3]'
+                        : 'bg-[#F5F6F7] dark:bg-[#242D35] text-[#6B7580] dark:text-[#B0B8BF] border-[#DCDFE3] dark:border-[#3E4C59]'
                     }`}
                   >
                     Admin
@@ -758,7 +804,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <button
                 type="submit"
                 disabled={isCreatingMember}
-                className="w-full h-11 bg-[#3346D3] hover:bg-[#2736B0] text-white rounded-xl text-sm font-bold mt-1 shadow-sm"
+                className="w-full h-12 bg-monex-cta text-white rounded-[14px] text-sm font-semibold uppercase tracking-wide mt-1 shadow-monex-brand"
               >
                 {isCreatingMember ? 'Adding Roommate...' : 'Save Roommate'}
               </button>
@@ -770,14 +816,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       {/* Admin Reset PIN Modal */}
       {resetTarget && (
         <div
-          className="fixed inset-0 z-50 bg-[#0F172A]/50 backdrop-blur-[2.5px] flex items-center justify-center p-5"
+          className="fixed inset-0 z-50 bg-[#0F1B26]/60 backdrop-blur-[3px] flex items-center justify-center p-5"
           onClick={() => setResetTarget(null)}
         >
           <div
-            className="bg-white w-full max-w-xs rounded-2xl border border-[#E6E8EC] p-5 shadow-2xl space-y-3.5"
+            className="bg-white dark:bg-[#0F1B26] w-full max-w-xs rounded-[24px] border border-[#DCDFE3] dark:border-[#3E4C59] p-5 shadow-monex-card dark:shadow-monex-dark space-y-3.5"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-sm font-bold text-[#0F172A] text-center">
+            <h3 className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7] text-center">
               Reset PIN for {resetTarget.name}
             </h3>
             <form onSubmit={handleResetMemberPin} className="space-y-3">
@@ -789,19 +835,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 placeholder="New 4-digit PIN"
                 value={resetPinValue}
                 onChange={(e) => setResetPinValue(e.target.value.replace(/\D/g, ''))}
-                className="w-full h-10 px-3 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl text-sm font-mono tracking-widest text-[#0F172A] text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]"
+                className="monex-input w-full h-11 px-3 text-sm font-mono tracking-widest text-center"
               />
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setResetTarget(null)}
-                  className="h-9 rounded-xl bg-[#F6F7F9] border border-[#E6E8EC] text-[#0F172A] text-xs font-semibold"
+                  className="h-10 rounded-[12px] bg-[#F5F6F7] dark:bg-[#242D35] border border-[#DCDFE3] dark:border-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7] text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-9 rounded-xl bg-[#3346D3] text-white text-xs font-bold"
+                  className="h-10 rounded-[12px] bg-monex-cta text-white text-xs font-semibold shadow-monex-brand"
                 >
                   Reset PIN
                 </button>
