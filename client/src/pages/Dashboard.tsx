@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { BillingCycle, ExpensePool, MemberSettlement, Expense } from '../lib/api.ts';
 import { getInitials } from '../lib/format.ts';
+import { AppIcon } from '../components/AppIcon.tsx';
 
 interface DashboardProps {
   cycle: BillingCycle | null;
@@ -13,53 +14,22 @@ interface DashboardProps {
   onNavigateToSettlement: () => void;
 }
 
-const POOL_META: Record<
-  string,
-  {
-    icon: string;
-    chipClass: string;
-    barClass: string;
-    pctText: string;
-    accentGradient: string;
-    calloutBg: string;
-    badgeBg: string;
-  }
-> = {
+const POOL_ICON: Record<string, { icon: string; badgeClass: string }> = {
   MESS: {
     icon: 'shopping_basket',
-    chipClass: 'bg-[#3346D3]/10 text-[#3346D3]',
-    barClass: 'bg-[#3346D3]',
-    pctText: 'text-[#3346D3]',
-    accentGradient: 'from-[#3346D3] via-indigo-500 to-blue-400',
-    calloutBg: 'from-[#EEF0FB] to-indigo-50/60 border-[#DDE2F7]',
-    badgeBg: 'bg-[#EEF0FB] text-[#3346D3] border-[#DDE2F7]',
+    badgeClass: 'bg-[#0E33F3]/10 text-[#0E33F3] dark:bg-[#0E33F3]/25 dark:text-[#2FDAFF]',
   },
   GAS: {
     icon: 'local_fire_department',
-    chipClass: 'bg-amber-50 text-amber-600',
-    barClass: 'bg-amber-500',
-    pctText: 'text-amber-600',
-    accentGradient: 'from-amber-400 via-orange-500 to-amber-600',
-    calloutBg: 'from-amber-50/90 to-orange-50/60 border-amber-200/70',
-    badgeBg: 'bg-amber-50 text-amber-700 border-amber-200/60',
+    badgeClass: 'bg-[#F79009]/12 text-[#D97706] dark:bg-[#F79009]/20 dark:text-[#FBBF24]',
   },
   WATER: {
     icon: 'water_drop',
-    chipClass: 'bg-sky-50 text-sky-600',
-    barClass: 'bg-sky-500',
-    pctText: 'text-sky-600',
-    accentGradient: 'from-sky-400 via-cyan-500 to-sky-600',
-    calloutBg: 'from-sky-50/90 to-cyan-50/60 border-sky-200/70',
-    badgeBg: 'bg-sky-50 text-sky-700 border-sky-200/60',
+    badgeClass: 'bg-[#37ABFF]/15 text-[#0284C7] dark:bg-[#37ABFF]/20 dark:text-[#2FDAFF]',
   },
   MAINTENANCE: {
     icon: 'build',
-    chipClass: 'bg-emerald-50 text-[#12805C]',
-    barClass: 'bg-[#12805C]',
-    pctText: 'text-[#12805C]',
-    accentGradient: 'from-emerald-400 via-teal-500 to-emerald-600',
-    calloutBg: 'from-[#E7F5EE] to-emerald-50/60 border-emerald-200/70',
-    badgeBg: 'bg-[#E7F5EE] text-[#12805C] border-emerald-200/60',
+    badgeClass: 'bg-[#12B76A]/12 text-[#12805C] dark:bg-[#12B76A]/20 dark:text-[#34D399]',
   },
 };
 
@@ -74,6 +44,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 }) => {
   const { user } = useAuth();
   const [selectedPoolModal, setSelectedPoolModal] = useState<ExpensePool | null>(null);
+  const [activePill, setActivePill] = useState<number>(0);
 
   const outOfPocketAed = memberSummary?.outOfPocketPaidAed || '0.00';
   const poolObligationsAed = memberSummary?.poolObligationsAed || '0.00';
@@ -89,184 +60,194 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const totalSpendAed = (totalSpendFils / 100).toFixed(2);
   const userPaidCount = recentExpenses.filter((e) => e.payerId === user?.id).length;
 
-  const paidNum = parseFloat(outOfPocketAed) || 0;
-  const shareNum = parseFloat(poolObligationsAed) || 0;
-  const coveragePct =
-    shareNum > 0 ? Math.round((paidNum / shareNum) * 100) : paidNum > 0 ? 100 : 0;
-
-  const barTotal = Math.max(paidNum + shareNum, 1);
-  const shareBarWidth = Math.min(100, Math.round((shareNum / barTotal) * 100));
-  const paidBarWidth = Math.min(100 - shareBarWidth, Math.round((paidNum / barTotal) * 100));
-
-  // Unique roommates across all pools (to display enrolled vs excluded in the Pool Roster Modal)
+  // Unique roommates across all pools
   const allRoommatesMap = new Map<string, { id: string; name: string }>();
   pools.forEach((p) => {
     p.members?.forEach((m) => allRoommatesMap.set(m.id, { id: m.id, name: m.name }));
   });
   const allRoommates = Array.from(allRoommatesMap.values());
 
+  const formatShortDate = (dateStr: string) => {
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch {
+      return dateStr;
+    }
+  };
+
   return (
-    <div className="flex-1 flex flex-col relative w-full pt-[68px] pb-24 px-5 bg-[#F6F7F9] max-w-[430px] mx-auto">
-      <div className="flex flex-col w-full space-y-4 pt-4 pb-6">
-        {/* 1. Hero Balance Card */}
-        <div className="bg-white rounded-2xl p-5 border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="text-[13px] font-medium text-[#64748B]">
-                Net balance
-              </span>
-              <div className="flex items-baseline gap-1.5 mt-1.5">
-                <span
-                  className={`text-[15px] font-semibold ${
-                    isZero
-                      ? 'text-[#64748B]'
-                      : isCredit
-                      ? 'text-[#12805C]'
-                      : 'text-[#B45309]'
-                  }`}
-                >
-                  {isZero ? 'AED' : isCredit ? '+AED' : '-AED'}
-                </span>
-                <span
-                  className={`text-[34px] leading-none font-bold tabular-nums tracking-[-0.03em] ${
-                    isZero
-                      ? 'text-[#0F172A]'
-                      : isCredit
-                      ? 'text-[#12805C]'
-                      : 'text-[#B45309]'
-                  }`}
-                >
-                  {Math.abs(netNum).toFixed(2)}
-                </span>
-              </div>
-            </div>
-
-            <span
-              className={`inline-flex items-center gap-1.5 text-[12px] font-semibold shrink-0 mt-0.5 ${
-                isZero
-                  ? 'text-[#64748B]'
-                  : isCredit
-                  ? 'text-[#12805C]'
-                  : 'text-[#B45309]'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  isZero
-                    ? 'bg-[#94A3B8]'
-                    : isCredit
-                    ? 'bg-[#12805C]'
-                    : 'bg-[#B45309]'
-                }`}
-              />
-              {isZero ? 'Settled' : isCredit ? 'Surplus credit' : 'You owe'}
-            </span>
-          </div>
-
-          <p className="text-[12px] text-[#64748B] mt-2">
-            {rolloverCreditFils !== 0
-              ? `Includes ${
-                  rolloverCreditFils > 0
-                    ? `+AED ${rolloverCreditAed}`
-                    : `-AED ${Math.abs(parseFloat(rolloverCreditAed)).toFixed(2)}`
-                } rollover from previous cycle`
-              : 'No rollover from last cycle'}
-          </p>
-
-          {/* KPIs: Paid vs Share (Open Hairline Row — No Box-in-Box) */}
-          <div className="mt-4 pt-4 border-t border-[#F1F5F9] grid grid-cols-2 gap-4">
-            <div>
-              <span className="text-[11.5px] font-medium text-[#64748B] block">
-                You paid <span className="text-[#94A3B8]">({userPaidCount})</span>
-              </span>
-              <span className="text-[15px] font-bold text-[#0F172A] tabular-nums mt-1 block tracking-[-0.01em]">
-                <span className="text-[11px] font-semibold text-[#64748B] mr-1">AED</span>
-                {outOfPocketAed}
-              </span>
-            </div>
-            <div>
-              <span className="text-[11.5px] font-medium text-[#64748B] block">
-                Your pool share
-              </span>
-              <span className="text-[15px] font-bold text-[#0F172A] tabular-nums mt-1 block tracking-[-0.01em]">
-                <span className="text-[11px] font-semibold text-[#64748B] mr-1">AED</span>
-                {poolObligationsAed}
-              </span>
-            </div>
-          </div>
-
-          {/* Coverage Progress Bar */}
-          <div className="mt-4 pt-3.5 border-t border-[#F1F5F9]">
-            <div className="flex justify-between items-center text-[11px] mb-1.5">
-              <span
-                className={`font-semibold ${
-                  isZero
-                    ? 'text-[#64748B]'
-                    : isCredit
-                    ? 'text-[#12805C]'
-                    : 'text-[#B45309]'
-                }`}
-              >
-                {isZero ? 'Balanced' : isCredit ? 'Creditor' : 'Payable'}
-              </span>
-              <span className="font-medium text-[#64748B] tabular-nums">
-                {coveragePct}% covered
-              </span>
-            </div>
-            <div className="w-full h-1.5 bg-[#ECEFF3] rounded-full overflow-hidden flex">
-              {shareNum > 0 && (
-                <div
-                  className="bg-slate-300 h-full transition-all"
-                  style={{ width: `${shareBarWidth}%` }}
-                />
-              )}
-              {paidNum > 0 && (
-                <div
-                  className={`h-full transition-all ${
-                    isCredit ? 'bg-[#12805C]' : 'bg-[#3346D3]'
-                  }`}
-                  style={{ width: `${paidBarWidth}%` }}
-                />
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 2. Primary Action Buttons */}
-        <div className="grid grid-cols-2 gap-2.5">
+    <div className="flex-1 flex flex-col relative w-full pt-[64px] bg-[#F5F6F7] dark:bg-[#242D35] max-w-[430px] mx-auto transition-colors duration-200">
+      {/* 1. Balanced 3-Column Metric Cards Grid (Zero Horizontal Scroll) */}
+      <section className="w-full px-5 pt-5 pb-6">
+        <div className="grid grid-cols-3 gap-2.5">
+          {/* Card 1: You Paid */}
           <button
             type="button"
-            onClick={onOpenAddExpense}
-            className="h-9 flex items-center justify-center gap-1.5 px-3.5 rounded-[10px] bg-[#3346D3] hover:bg-[#2736B0] text-white font-semibold text-[12.5px] shadow-[0_1px_2px_rgba(15,23,42,0.08),0_3px_10px_-2px_rgba(51,70,211,0.28)] active:scale-[0.98] transition-[background-color,transform] duration-150"
+            onClick={onNavigateToExpenses}
+            className="min-w-0 text-left bg-white dark:bg-[#0F1B26] rounded-[18px] p-3.5 shadow-monex-card dark:shadow-monex-dark flex flex-col justify-between gap-4 active:scale-[0.98] transition-transform"
           >
-            <span className="material-symbols-outlined text-[16px]">add</span>
-            <span>New Expense</span>
+            <div className="space-y-1.5">
+              <AppIcon
+                name="account_balance_wallet"
+                size={19}
+                className="text-[#242D35] dark:text-[#F5F6F7]"
+              />
+              <span className="text-[11px] font-medium text-[#6B7580] dark:text-[#B0B8BF] leading-tight block truncate">
+                You Paid{userPaidCount > 0 ? ` (${userPaidCount})` : ''}
+              </span>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-semibold text-[#9BA1A8] dark:text-[#6B7580] uppercase tracking-wide block leading-none">
+                AED
+              </span>
+              <p className="text-[15px] font-bold text-[#242D35] dark:text-[#F5F6F7] tabular-nums leading-tight mt-0.5 truncate">
+                {outOfPocketAed}
+              </p>
+            </div>
           </button>
 
+          {/* Card 2: Hero Gradient Net Balance Card */}
           <button
             type="button"
             onClick={onNavigateToSettlement}
-            className="h-9 flex items-center justify-center gap-1.5 px-3.5 rounded-[10px] bg-white text-[#0F172A] border border-[#E6E8EC] hover:bg-[#F8FAFC] hover:border-[#CBD5E1] font-semibold text-[12.5px] shadow-[0_1px_2px_rgba(15,23,42,0.04)] active:scale-[0.98] transition-[background-color,border-color,transform] duration-150"
+            className="min-w-0 text-left bg-monex-gradient rounded-[18px] p-3.5 shadow-monex-brand flex flex-col justify-between gap-4 active:scale-[0.98] transition-transform"
           >
-            <span className="material-symbols-outlined text-[16px] text-[#3346D3]">swap_horiz</span>
-            <span>Settle Up</span>
+            <div className="space-y-1.5">
+              <AppIcon name="account_balance_wallet" size={19} className="text-white" />
+              <span className="text-[11px] font-medium text-white/90 leading-tight block truncate">
+                {isZero ? 'Net Settled' : isCredit ? 'Surplus' : 'You Owe'}
+              </span>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-semibold text-white/80 uppercase tracking-wide block leading-none">
+                {isZero ? 'AED' : isCredit ? '+AED' : '-AED'}
+              </span>
+              <p className="text-[15px] font-bold text-white tabular-nums leading-tight mt-0.5 truncate">
+                {Math.abs(netNum).toFixed(2)}
+              </p>
+            </div>
+          </button>
+
+          {/* Card 3: Pool Share */}
+          <button
+            type="button"
+            onClick={onNavigateToSettlement}
+            className="min-w-0 text-left bg-white dark:bg-[#0F1B26] rounded-[18px] p-3.5 shadow-monex-card dark:shadow-monex-dark flex flex-col justify-between gap-4 active:scale-[0.98] transition-transform"
+          >
+            <div className="space-y-1.5">
+              <AppIcon
+                name="pie_chart"
+                size={19}
+                className="text-[#242D35] dark:text-[#F5F6F7]"
+              />
+              <span className="text-[11px] font-medium text-[#6B7580] dark:text-[#B0B8BF] leading-tight block truncate">
+                Your Share
+              </span>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-semibold text-[#9BA1A8] dark:text-[#6B7580] uppercase tracking-wide block leading-none">
+                AED
+              </span>
+              <p className="text-[15px] font-bold text-[#242D35] dark:text-[#F5F6F7] tabular-nums leading-tight mt-0.5 truncate">
+                {poolObligationsAed}
+              </p>
+            </div>
           </button>
         </div>
 
-        {/* 3. Room Pools 2x2 Grid */}
-        <section className="pt-1">
-          <div className="flex items-baseline justify-between mb-3">
-            <h2 className="text-[15px] font-bold text-[#0F172A] tracking-[-0.015em]">
+        {/* Subtle Rollover Info Line */}
+        {rolloverCreditFils !== 0 && (
+          <p className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF] mt-3 px-1">
+            Includes{' '}
+            <span className="font-semibold text-[#242D35] dark:text-[#F5F6F7] tabular-nums">
+              {rolloverCreditFils > 0
+                ? `+AED ${rolloverCreditAed}`
+                : `-AED ${Math.abs(parseFloat(rolloverCreditAed)).toFixed(2)}`}
+            </span>{' '}
+            rollover from last cycle
+          </p>
+        )}
+      </section>
+
+      {/* 2. Elevated Rounded White / Night Sheet matching Figma bottom sheet */}
+      <div className="flex-1 bg-white dark:bg-[#0F1B26] rounded-t-[24px] px-6 pt-7 pb-28 space-y-7 transition-colors duration-200">
+        {/* Quick Action Pill Strip + 3-Segment Indicator */}
+        <div className="flex flex-col items-center gap-4">
+          <div className="grid grid-cols-3 gap-2.5 w-full">
+            <button
+              type="button"
+              onClick={() => {
+                setActivePill(0);
+                onOpenAddExpense();
+              }}
+              className="flex items-center justify-center gap-2 py-3 px-2.5 rounded-[16px] bg-monex-gradient text-white shadow-monex-brand active:scale-[0.97] transition-transform"
+            >
+              <span className="w-6 h-6 rounded-[8px] bg-white/25 flex items-center justify-center shrink-0">
+                <AppIcon name="add" size={15} className="text-white" />
+              </span>
+              <span className="text-[12px] font-semibold tracking-[0.01em] truncate">Add Slip</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActivePill(1);
+                onNavigateToSettlement();
+              }}
+              className="flex items-center justify-center gap-2 py-3 px-2.5 rounded-[16px] bg-white dark:bg-[#182634] text-[#242D35] dark:text-[#F5F6F7] shadow-monex-card-sm dark:shadow-monex-dark border border-[#EBEEF0] dark:border-[#32414F] active:scale-[0.97] transition-transform"
+            >
+              <span className="w-6 h-6 rounded-[8px] bg-[#EBEEF0] dark:bg-[#3E4C59] flex items-center justify-center shrink-0">
+                <AppIcon name="swap_horiz" size={14} className="text-[#242D35] dark:text-[#F5F6F7]" />
+              </span>
+              <span className="text-[12px] font-semibold tracking-[0.01em] truncate">Settle</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActivePill(2);
+                onNavigateToExpenses();
+              }}
+              className="flex items-center justify-center gap-2 py-3 px-2.5 rounded-[16px] bg-white dark:bg-[#182634] text-[#242D35] dark:text-[#F5F6F7] shadow-monex-card-sm dark:shadow-monex-dark border border-[#EBEEF0] dark:border-[#32414F] active:scale-[0.97] transition-transform"
+            >
+              <span className="w-6 h-6 rounded-[8px] bg-[#EBEEF0] dark:bg-[#3E4C59] flex items-center justify-center shrink-0">
+                <AppIcon name="receipt_long" size={14} className="text-[#242D35] dark:text-[#F5F6F7]" />
+              </span>
+              <span className="text-[12px] font-semibold tracking-[0.01em] truncate">Ledger</span>
+            </button>
+          </div>
+
+          {/* 3-Dash Carousel Indicator matching Figma */}
+          <div className="flex items-center gap-2 w-[68px]" aria-hidden="true">
+            {[0, 1, 2].map((idx) => (
+              <span
+                key={idx}
+                className={`h-[5px] flex-1 rounded-full transition-colors ${
+                  activePill === idx
+                    ? 'bg-[#0E33F3]'
+                    : 'bg-[#EBEEF0] dark:bg-[#3E4C59]'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* 3. Room Pools Progress List (Figma Goal Row Aesthetic — Tap for Roster!) */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[16px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
               Room Pools
             </h2>
-            <span className="text-[12px] text-[#64748B] font-medium tabular-nums">
-              AED {totalSpendAed} total
+            <span className="text-[12.5px] font-medium text-[#6B7580] dark:text-[#B0B8BF] tabular-nums">
+              AED {totalSpendAed}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="space-y-4">
             {pools.map((pool) => {
-              const meta = POOL_META[pool.code.toUpperCase()] || POOL_META.MESS;
+              const meta = POOL_ICON[pool.code.toUpperCase()] || POOL_ICON.MESS;
               const poolFils = pool.totalFils || 0;
               const pct = totalSpendFils > 0 ? Math.round((poolFils / totalSpendFils) * 100) : 0;
               const membersCount = pool.members?.length ?? pool.enrolledCount ?? 0;
@@ -276,38 +257,36 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   key={pool.id}
                   type="button"
                   onClick={() => setSelectedPoolModal(pool)}
-                  className="text-left bg-white rounded-2xl p-4 border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#CBD5E1] flex flex-col justify-between active:scale-[0.985] transition-[border-color,transform] duration-150"
+                  className="w-full flex items-center gap-3.5 text-left group active:scale-[0.99] transition-transform"
                 >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${meta.chipClass}`}>
-                        <span className="material-symbols-outlined text-[18px]">{meta.icon}</span>
-                      </div>
-                      <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
-                        {membersCount} {membersCount === 1 ? 'mate' : 'mates'}
-                      </span>
-                    </div>
-                    <h3 className="text-[13px] font-semibold text-[#475569] mt-3 leading-snug truncate">
-                      {pool.name}
-                    </h3>
-                    <p className="mt-1 flex items-baseline gap-1 tabular-nums">
-                      <span className="text-[11px] font-semibold text-[#64748B]">AED</span>
-                      <span className="text-[18px] font-bold text-[#0F172A] tracking-[-0.02em] leading-none">
-                        {pool.totalAed || '0.00'}
-                      </span>
-                    </p>
+                  <div className="w-[44px] h-[44px] rounded-[12px] bg-[#EBEEF0] dark:bg-[#3E4C59] flex items-center justify-center shrink-0 text-[#242D35] dark:text-[#F5F6F7] group-hover:bg-[#0E33F3]/10 group-hover:text-[#0E33F3] dark:group-hover:text-[#2FDAFF] transition-colors">
+                    <AppIcon name={meta.icon} size={20} />
                   </div>
 
-                  <div className="mt-3.5 flex items-center gap-2">
-                    <div className="flex-1 h-1 bg-[#F1F5F9] rounded-full overflow-hidden">
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7] truncate">
+                        {pool.name}
+                      </span>
+                      <span className="text-[14px] font-semibold text-[#242D35] dark:text-[#F5F6F7] tabular-nums shrink-0">
+                        AED {pool.totalAed || '0.00'}
+                      </span>
+                    </div>
+
+                    {/* 3px Monex Brand Progress Track */}
+                    <div className="w-full h-[3px] rounded-full bg-[#EBEEF0] dark:bg-[#3E4C59] overflow-hidden">
                       <div
-                        className={`${meta.barClass} h-full rounded-full transition-all`}
+                        className="h-full rounded-full bg-[#0E33F3] dark:bg-[#2FDAFF] transition-all duration-300"
                         style={{ width: `${Math.max(poolFils > 0 ? 6 : 0, pct)}%` }}
                       />
                     </div>
-                    <span className={`text-[11px] font-semibold tabular-nums ${poolFils > 0 ? meta.pctText : 'text-[#94A3B8]'}`}>
-                      {pct}%
-                    </span>
+
+                    <div className="flex items-center justify-between text-[12.5px] text-[#6B7580] dark:text-[#B0B8BF]">
+                      <span>
+                        {membersCount} {membersCount === 1 ? 'flatmate' : 'flatmates'} enrolled
+                      </span>
+                      <span className="tabular-nums">{pct}% of total</span>
+                    </div>
                   </div>
                 </button>
               );
@@ -315,36 +294,38 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </section>
 
-        {/* 4. Recent Slips Section */}
-        <section className="pt-1 space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-bold text-[#0F172A] tracking-[-0.015em]">
-              Recent Slips
+        {/* 4. Latest Entries Section matching Figma 02-01_overview */}
+        <section className="space-y-5 pt-1">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[16px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+              Latest Entries
             </h2>
             <button
               type="button"
               onClick={onNavigateToExpenses}
-              className="text-[12px] font-semibold text-[#3346D3] hover:text-[#2736B0] flex items-center gap-0.5 transition-colors"
+              aria-label="View all entries"
+              className="w-10 h-10 rounded-[12px] border border-[#B0B8BF]/70 dark:border-[#3E4C59] flex items-center justify-center text-[#242D35] dark:text-[#F5F6F7] hover:bg-[#F5F6F7] dark:hover:bg-[#242D35] active:scale-95 transition-all"
             >
-              <span>View all ({recentExpenses.length})</span>
-              <span className="material-symbols-outlined text-[15px]">chevron_right</span>
+              <AppIcon name="more_horiz" size={20} />
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.03)] divide-y divide-[#F1F5F9] overflow-hidden">
-            {recentExpenses.length === 0 ? (
-              <div className="py-7 px-5 flex flex-col items-center text-center">
-                <div className="w-10 h-10 rounded-xl bg-[#F6F7F9] border border-[#E6E8EC] flex items-center justify-center text-[#64748B] mb-2.5">
-                  <span className="material-symbols-outlined text-[20px]">receipt_long</span>
-                </div>
-                <p className="text-[13px] font-semibold text-[#0F172A]">No expenses yet</p>
-                <p className="text-[12px] text-[#64748B] mt-0.5">
-                  Tap New Expense to record your first slip
-                </p>
+          {recentExpenses.length === 0 ? (
+            <div className="py-8 px-5 rounded-[20px] bg-[#F5F6F7] dark:bg-[#182634] flex flex-col items-center text-center">
+              <div className="w-11 h-11 rounded-[12px] bg-[#EBEEF0] dark:bg-[#3E4C59] flex items-center justify-center text-[#6B7580] dark:text-[#B0B8BF] mb-3">
+                <AppIcon name="receipt_long" size={21} />
               </div>
-            ) : (
-              recentExpenses.slice(0, 4).map((exp) => {
-                const meta = POOL_META[exp.poolCode.toUpperCase()] || POOL_META.MESS;
+              <p className="text-[14px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                No entries yet
+              </p>
+              <p className="text-[12.5px] text-[#6B7580] dark:text-[#B0B8BF] mt-1">
+                Tap the blue + button to log your first room expense
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {recentExpenses.slice(0, 5).map((exp) => {
+                const meta = POOL_ICON[exp.poolCode.toUpperCase()] || POOL_ICON.MESS;
                 const matchingPool = pools.find((p) => p.id === exp.poolId);
                 const poolMembers = matchingPool?.members?.length ?? matchingPool?.enrolledCount ?? 0;
                 const eachShare =
@@ -354,66 +335,49 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <div
                     key={exp.id}
                     onClick={onNavigateToExpenses}
-                    className="px-4 py-3.5 flex items-center justify-between hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                    className="flex items-center justify-between gap-3.5 cursor-pointer group"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${meta.chipClass}`}
-                      >
-                        <span className="material-symbols-outlined text-[18px]">{meta.icon}</span>
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div className="w-[44px] h-[44px] rounded-[12px] bg-[#EBEEF0] dark:bg-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7] flex items-center justify-center shrink-0">
+                        <AppIcon name={meta.icon} size={20} />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h4 className="text-[13px] font-semibold text-[#0F172A] truncate">
+                          <h4 className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7] truncate leading-snug">
                             {exp.description}
                           </h4>
                           {exp.receiptUrl && (
-                            <span
-                              className="material-symbols-outlined text-[14px] text-[#64748B] shrink-0"
-                              title="Receipt attached"
-                            >
-                              description
+                            <span title="Receipt attached" className="text-[#0E33F3] dark:text-[#2FDAFF] shrink-0">
+                              <AppIcon name="attach_file" size={13} />
                             </span>
                           )}
                         </div>
-                        <p className="text-[12px] text-[#64748B] mt-0.5 truncate">
-                          Paid by <span className="font-medium text-[#0F172A]">{exp.payerName}</span> ·{' '}
-                          {exp.expenseDate}
+                        <p className="text-[13px] text-[#6B7580] dark:text-[#B0B8BF] mt-0.5 truncate">
+                          {formatShortDate(exp.expenseDate)}
                         </p>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0 pl-2">
-                      <span className="text-[13px] font-bold text-[#0F172A] tabular-nums block">
+                      <span className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7] tabular-nums block leading-snug">
                         AED {exp.amountAed}
                       </span>
-                      <span className="text-[11px] text-[#64748B] tabular-nums mt-0.5 block">
-                        {eachShare ? `AED ${eachShare} /ea` : exp.poolCode}
+                      <span className="text-[13px] text-[#6B7580] dark:text-[#B0B8BF] tabular-nums mt-0.5 block">
+                        {exp.payerName.split(' ')[0]}
+                        {eachShare ? ` · ${eachShare}/ea` : ''}
                       </span>
                     </div>
                   </div>
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )}
         </section>
       </div>
 
-      {/* Floating Action Button (anchored inside mobile frame above nav) */}
-      <div className="fixed bottom-20 left-0 right-0 z-40 max-w-[430px] mx-auto pointer-events-none flex justify-end px-5">
-        <button
-          id="add-ledger-btn"
-          aria-label="Add Expense"
-          onClick={onOpenAddExpense}
-          className="pointer-events-auto w-12 h-12 bg-[#3346D3] hover:bg-[#2736B0] text-white rounded-2xl shadow-[0_6px_18px_-4px_rgba(51,70,211,0.45)] active:scale-95 transition-[background-color,transform] duration-150 flex items-center justify-center"
-        >
-          <span className="material-symbols-outlined text-[22px]">add</span>
-        </button>
-      </div>
-
-      {/* Stitch Pool Roster Modal */}
+      {/* Pool Roster Modal */}
       {selectedPoolModal && (() => {
-        const meta = POOL_META[selectedPoolModal.code.toUpperCase()] || POOL_META.MESS;
+        const meta = POOL_ICON[selectedPoolModal.code.toUpperCase()] || POOL_ICON.MESS;
         const enrolledList = selectedPoolModal.members || [];
         const enrolledIds = new Set(enrolledList.map((m) => m.id));
         const excludedList = allRoommates.filter((m) => !enrolledIds.has(m.id));
@@ -423,37 +387,33 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         return (
           <div
-            className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-[4px] flex items-center justify-center p-5"
+            className="fixed inset-0 z-50 bg-[#0F1B26]/60 backdrop-blur-[3px] flex items-center justify-center p-5"
             onClick={() => setSelectedPoolModal(null)}
           >
             <div
-              className="w-full max-w-[360px] bg-white rounded-[28px] shadow-2xl border border-[#E6E8EC] overflow-hidden flex flex-col"
+              className="w-full max-w-[360px] bg-white dark:bg-[#0F1B26] rounded-[24px] shadow-monex-card dark:shadow-monex-dark border border-[#DCDFE3] dark:border-[#3E4C59] overflow-hidden flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Accent Bar */}
-              <div className={`h-1.5 w-full bg-gradient-to-r ${meta.accentGradient}`} />
+              <div className="h-1.5 w-full bg-monex-gradient" />
 
               <div className="p-5">
-                {/* Header */}
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0 ${meta.badgeBg}`}
+                      className={`w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 ${meta.badgeClass}`}
                     >
-                      <span className="material-symbols-outlined text-[22px]">{meta.icon}</span>
+                      <AppIcon name={meta.icon} size={21} />
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <h3 className="text-lg font-bold text-[#0F172A] tracking-tight leading-tight">
+                        <h3 className="text-[16px] font-semibold text-[#242D35] dark:text-[#F5F6F7] leading-tight">
                           {selectedPoolModal.name}
                         </h3>
-                        <span
-                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${meta.badgeBg}`}
-                        >
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EBEEF0] dark:bg-[#242D35] text-[#6B7580] dark:text-[#B0B8BF]">
                           {selectedPoolModal.code}
                         </span>
                       </div>
-                      <p className="text-xs font-semibold text-[#64748B] mt-0.5">
+                      <p className="text-[12px] text-[#6B7580] dark:text-[#9BA1A8] mt-0.5">
                         Shared Roster &amp; Allocation
                       </p>
                     </div>
@@ -462,124 +422,105 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     type="button"
                     aria-label="Close modal"
                     onClick={() => setSelectedPoolModal(null)}
-                    className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-[#64748B] flex items-center justify-center"
+                    className="w-8 h-8 rounded-full border border-[#B0B8BF]/70 dark:border-[#3E4C59] text-[#6B7580] dark:text-[#B0B8BF] flex items-center justify-center"
                   >
-                    <span className="material-symbols-outlined text-[18px]">close</span>
+                    <AppIcon name="close" size={17} />
                   </button>
                 </div>
 
-                {/* Cycle Spend Callout Banner */}
-                <div
-                  className={`mt-4 p-3.5 bg-gradient-to-br rounded-2xl border flex items-center justify-between ${meta.calloutBg}`}
-                >
+                {/* Cycle Spend Banner */}
+                <div className="mt-4 p-4 rounded-[18px] bg-monex-gradient text-white shadow-monex-brand flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-[#64748B] block">
+                    <span className="text-[11px] font-medium text-white/80 block">
                       Current Cycle Spend
                     </span>
-                    <div className="flex items-baseline gap-1 mt-0.5">
-                      <span className="text-xs font-bold font-mono text-[#64748B]">AED</span>
-                      <span className="text-xl font-extrabold font-mono text-[#0F172A] tracking-tight">
+                    <div className="flex items-baseline gap-1 mt-0.5 tabular-nums">
+                      <span className="text-[12px] font-semibold text-white/80">AED</span>
+                      <span className="text-[20px] font-bold">
                         {selectedPoolModal.totalAed || '0.00'}
                       </span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white text-[#0F172A] text-[11px] font-bold shadow-xs border border-[#E6E8EC]">
-                      {enrolledList.length} of {Math.max(allRoommates.length, enrolledList.length)} Mates
-                    </div>
-                    <span className="text-[10px] text-[#64748B] block mt-1 font-medium font-mono">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-semibold">
+                      {enrolledList.length} of {Math.max(allRoommates.length, enrolledList.length)}{' '}
+                      Mates
+                    </span>
+                    <span className="text-[11px] text-white/85 block mt-1 tabular-nums">
                       AED {perMateAed} / mate
                     </span>
                   </div>
                 </div>
 
-                {/* Roster List */}
                 <div className="flex items-center justify-between mt-4 mb-2 px-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <span className="text-[12px] font-semibold text-[#6B7580] dark:text-[#B0B8BF]">
                     Flatmate Roster
                   </span>
-                  <span className="text-[11px] font-semibold text-[#64748B]">
-                    Equal split
-                  </span>
+                  <span className="text-[12px] text-[#9BA1A8]">Equal split</span>
                 </div>
 
-                <div className="space-y-2 max-h-[260px] overflow-y-auto no-scrollbar">
+                <div className="space-y-2 max-h-[240px] overflow-y-auto no-scrollbar">
                   {enrolledList.map((m) => (
                     <div
                       key={m.id}
-                      className="flex items-center justify-between p-3 rounded-2xl bg-[#F6F7F9] border border-[#E6E8EC]/80"
+                      className="flex items-center justify-between p-3 rounded-[14px] bg-[#F5F6F7] dark:bg-[#242D35]"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-[#3346D3] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#0E33F3] text-white font-semibold text-xs flex items-center justify-center shrink-0">
                           {getInitials(m.name)}
                         </div>
                         <div className="truncate">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-[#0F172A] truncate">
+                            <span className="text-[13px] font-semibold text-[#242D35] dark:text-[#F5F6F7] truncate">
                               {m.name}
                             </span>
                             {m.id === user?.id && (
-                              <span className="text-[9px] font-extrabold bg-[#EEF0FB] text-[#3346D3] px-1.5 py-0.2 rounded">
-                                YOU
+                              <span className="text-[10px] font-semibold bg-[#0E33F3]/12 text-[#0E33F3] dark:text-[#2FDAFF] px-1.5 py-0.5 rounded">
+                                You
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-1 text-[10px] text-[#12805C] font-semibold mt-0.5">
-                            <span className="material-symbols-outlined text-[13px]">check_circle</span>
-                            <span>Enrolled (1/{enrolledList.length} split)</span>
-                          </div>
+                          <span className="text-[11px] text-[#12B76A] font-medium block mt-0.5">
+                            Enrolled (1/{enrolledList.length} split)
+                          </span>
                         </div>
                       </div>
-                      <div className="text-right shrink-0 pl-2">
-                        <span className="text-xs font-bold font-mono text-[#0F172A] block">
-                          AED {perMateAed}
-                        </span>
-                        <span className="text-[10px] text-[#64748B]">in cycle</span>
-                      </div>
+                      <span className="text-[13px] font-semibold text-[#242D35] dark:text-[#F5F6F7] tabular-nums shrink-0 pl-2">
+                        AED {perMateAed}
+                      </span>
                     </div>
                   ))}
 
                   {excludedList.map((m) => (
                     <div
                       key={m.id}
-                      className="flex items-center justify-between p-3 rounded-2xl bg-slate-100/70 border border-dashed border-[#E6E8EC] opacity-75"
+                      className="flex items-center justify-between p-3 rounded-[14px] bg-[#F5F6F7]/60 dark:bg-[#182634] border border-dashed border-[#DCDFE3] dark:border-[#3E4C59] opacity-75"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-slate-300 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#EBEEF0] dark:bg-[#3E4C59] text-[#6B7580] font-semibold text-xs flex items-center justify-center shrink-0">
                           {getInitials(m.name)}
                         </div>
                         <div className="truncate">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-semibold text-[#64748B] truncate">
-                              {m.name}
-                            </span>
-                            <span className="text-[9px] font-medium text-[#64748B] bg-slate-200/80 px-1.5 py-0.2 rounded">
-                              Excluded
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-[#64748B] block mt-0.5">
-                            Not enrolled in pool
+                          <span className="text-[13px] font-medium text-[#6B7580] dark:text-[#9BA1A8] truncate block">
+                            {m.name}
                           </span>
+                          <span className="text-[11px] text-[#9BA1A8]">Not enrolled</span>
                         </div>
                       </div>
-                      <div className="text-right shrink-0 pl-2">
-                        <span className="text-xs font-semibold font-mono text-slate-400 line-through block">
-                          AED 0.00
-                        </span>
-                        <span className="text-[10px] text-slate-400">0% share</span>
-                      </div>
+                      <span className="text-[12px] text-[#9BA1A8] line-through tabular-nums">
+                        AED 0.00
+                      </span>
                     </div>
                   ))}
                 </div>
 
-                {/* Footer */}
-                <div className="mt-4 pt-3 border-t border-[#E6E8EC]">
+                <div className="mt-4 pt-3 border-t border-[#EBEEF0] dark:border-[#242D35]">
                   <button
                     type="button"
                     onClick={() => setSelectedPoolModal(null)}
-                    className="w-full py-2.5 px-4 bg-[#F6F7F9] hover:bg-[#E6E8EC]/70 text-[#0F172A] font-semibold text-xs rounded-xl border border-[#E6E8EC] transition-colors"
+                    className="w-full h-11 bg-[#F5F6F7] dark:bg-[#242D35] hover:bg-[#EBEEF0] dark:hover:bg-[#32414F] text-[#242D35] dark:text-[#F5F6F7] font-semibold text-[13px] rounded-[14px] transition-colors"
                   >
-                    Done · Return to Ledger
+                    Done
                   </button>
                 </div>
               </div>

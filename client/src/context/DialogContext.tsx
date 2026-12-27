@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
+import { AppIcon } from '../components/AppIcon.tsx';
 
 export interface ConfirmOptions {
   title: string;
@@ -58,28 +59,28 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       {/* Floating Toast Notification */}
       {toastState && (
-        <div className="fixed top-[74px] left-0 right-0 z-[70] flex justify-center px-4 pointer-events-none">
+        <div className="fixed top-[72px] left-0 right-0 z-[70] flex justify-center px-4 pointer-events-none">
           <div
             role="status"
-            className={`pointer-events-auto max-w-sm w-full px-4 py-3 rounded-xl shadow-[0_12px_28px_-4px_rgba(15,23,42,0.18)] border flex items-center gap-2.5 text-xs font-semibold transition-all ${
+            className={`pointer-events-auto max-w-sm w-full px-4 py-3 rounded-[14px] shadow-monex-card dark:shadow-monex-dark border flex items-center gap-2.5 text-xs font-semibold transition-all ${
               toastState.type === 'error'
-                ? 'bg-[#FEECEB] border-[#D92D20]/20 text-[#D92D20]'
+                ? 'bg-[#FFF5F5] dark:bg-[#2C1618] border-[#EF4E4E]/30 text-[#EF4E4E]'
                 : toastState.type === 'success'
-                ? 'bg-[#0F172A] border-slate-800 text-white'
-                : 'bg-white border-[#E6E8EC] text-[#0F172A]'
+                ? 'bg-[#0F1B26] dark:bg-white border-[#242D35] dark:border-[#DCDFE3] text-white dark:text-[#242D35]'
+                : 'bg-white dark:bg-[#182634] border-[#DCDFE3] dark:border-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7]'
             }`}
           >
-            <span
-              className={`material-symbols-outlined text-[18px] shrink-0 ${
-                toastState.type === 'success' ? 'text-[#34D399]' : ''
-              }`}
-            >
-              {toastState.type === 'error'
-                ? 'error'
-                : toastState.type === 'success'
-                ? 'check_circle'
-                : 'info'}
-            </span>
+            <AppIcon
+              name={
+                toastState.type === 'error'
+                  ? 'error'
+                  : toastState.type === 'success'
+                  ? 'check_circle'
+                  : 'info'
+              }
+              size={18}
+              className={toastState.type === 'success' ? 'text-[#2FDAFF] dark:text-[#0E33F3]' : ''}
+            />
             <span className="flex-1 leading-snug">{toastState.message}</span>
             <button
               type="button"
@@ -87,7 +88,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               className="opacity-70 hover:opacity-100"
               aria-label="Dismiss notification"
             >
-              <span className="material-symbols-outlined text-[16px]">close</span>
+              <AppIcon name="close" size={15} />
             </button>
           </div>
         </div>
@@ -96,7 +97,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       {/* Confirmation Dialog */}
       {confirmState && (
         <div
-          className="fixed inset-0 z-[60] bg-[#0F172A]/50 backdrop-blur-[2.5px] flex items-center justify-center p-5"
+          className="fixed inset-0 z-[60] bg-[#0F1B26]/60 backdrop-blur-[3px] flex items-center justify-center p-5"
           onClick={() => handleCloseConfirm(false)}
         >
           <div
@@ -104,30 +105,28 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             aria-modal="true"
             aria-labelledby="confirm-dialog-title"
             aria-describedby="confirm-dialog-message"
-            className="w-full max-w-xs bg-white rounded-2xl shadow-2xl border border-[#E6E8EC] p-5 flex flex-col items-center text-center"
+            className="w-full max-w-xs bg-white dark:bg-[#0F1B26] rounded-[24px] shadow-monex-card dark:shadow-monex-dark border border-[#DCDFE3] dark:border-[#3E4C59] p-5 flex flex-col items-center text-center"
             onClick={(e) => e.stopPropagation()}
           >
             <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3.5 ${
+              className={`w-12 h-12 rounded-[14px] flex items-center justify-center mb-3.5 ${
                 isDanger
-                  ? 'bg-[#FEECEB] text-[#D92D20]'
-                  : 'bg-[#EEF0FB] text-[#3346D3]'
+                  ? 'bg-[#EF4E4E]/15 text-[#EF4E4E]'
+                  : 'bg-[#0E33F3]/12 dark:bg-[#0E33F3]/25 text-[#0E33F3] dark:text-[#2FDAFF]'
               }`}
             >
-              <span className="material-symbols-outlined text-[24px]">
-                {confirmState.icon || (isDanger ? 'delete_forever' : 'help')}
-              </span>
+              <AppIcon name={confirmState.icon || (isDanger ? 'delete_forever' : 'help')} size={22} />
             </div>
 
             <h3
               id="confirm-dialog-title"
-              className="text-base font-bold text-[#0F172A] tracking-tight"
+              className="text-[16px] font-semibold text-[#242D35] dark:text-[#F5F6F7]"
             >
               {confirmState.title}
             </h3>
             <p
               id="confirm-dialog-message"
-              className="text-xs text-[#64748B] mt-1.5 leading-relaxed whitespace-pre-line"
+              className="text-[13px] text-[#6B7580] dark:text-[#B0B8BF] mt-1.5 leading-relaxed whitespace-pre-line"
             >
               {confirmState.message}
             </p>
@@ -136,17 +135,17 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               <button
                 type="button"
                 onClick={() => handleCloseConfirm(false)}
-                className="h-10 rounded-xl bg-[#F6F7F9] hover:bg-[#E6E8EC]/70 text-[#0F172A] border border-[#E6E8EC] text-xs font-semibold transition-colors active:scale-[0.98]"
+                className="h-11 rounded-[14px] bg-[#F5F6F7] dark:bg-[#242D35] hover:bg-[#EBEEF0] dark:hover:bg-[#32414F] text-[#242D35] dark:text-[#F5F6F7] border border-[#DCDFE3] dark:border-[#3E4C59] text-[13px] font-semibold transition-colors active:scale-[0.98]"
               >
                 {confirmState.cancelLabel || 'Cancel'}
               </button>
               <button
                 type="button"
                 onClick={() => handleCloseConfirm(true)}
-                className={`h-10 rounded-xl text-xs font-bold shadow-sm transition-all active:scale-[0.98] ${
+                className={`h-11 rounded-[14px] text-[13px] font-semibold shadow-sm transition-all active:scale-[0.98] ${
                   isDanger
-                    ? 'bg-[#D92D20] text-white hover:bg-[#B42318]'
-                    : 'bg-[#3346D3] text-white hover:bg-[#2736B0]'
+                    ? 'bg-[#EF4E4E] text-white hover:brightness-95'
+                    : 'bg-monex-cta text-white shadow-monex-brand'
                 }`}
               >
                 {confirmState.confirmLabel || 'Confirm'}

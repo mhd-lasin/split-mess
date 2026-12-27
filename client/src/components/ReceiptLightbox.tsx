@@ -3,6 +3,7 @@ import { Expense } from '../lib/api.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useDialog } from '../context/DialogContext.tsx';
 import { getInitials } from '../lib/format.ts';
+import { AppIcon } from './AppIcon.tsx';
 
 interface ReceiptLightboxProps {
   expense: Expense | null;
@@ -69,141 +70,134 @@ export const ReceiptLightbox: React.FC<ReceiptLightboxProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F172A]/60 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F1B26]/65 backdrop-blur-[3px]"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[430px] max-h-[90vh] bg-[#F6F7F9] rounded-t-[32px] shadow-2xl flex flex-col border-t border-white/70 overflow-hidden"
+        className="relative w-full max-w-[430px] max-h-[90vh] bg-[#F5F6F7] dark:bg-[#242D35] rounded-t-[28px] shadow-2xl flex flex-col border-t border-white/70 dark:border-[#3E4C59] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drag Handle & Sheet Header */}
-        <div className="pt-3 pb-2.5 px-5 flex flex-col items-center border-b border-[#E6E8EC] bg-white rounded-t-[32px] shrink-0">
-          <div className="w-10 h-1 bg-slate-300 rounded-full mb-2.5" />
+        {/* Sheet Header */}
+        <div className="pt-3 pb-3 px-5 flex flex-col items-center border-b border-[#DCDFE3]/70 dark:border-[#3E4C59]/70 bg-white dark:bg-[#0F1B26] rounded-t-[28px] shrink-0">
+          <div className="w-10 h-1 bg-[#DCDFE3] dark:bg-[#3E4C59] rounded-full mb-2.5" />
           <div className="w-full flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-[#0F172A] tracking-tight">Expense Slip</h2>
-              <span className="text-[10px] font-semibold text-[#3346D3] bg-[#EEF0FB] border border-[#DDE2F7] px-2 py-0.5 rounded-full font-mono">
+              <h2 className="text-[16px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                Expense Slip
+              </h2>
+              <span className="text-[11px] font-semibold text-[#0E33F3] dark:text-[#2FDAFF] bg-[#0E33F3]/10 dark:bg-[#0E33F3]/25 px-2.5 py-0.5 rounded-full font-mono">
                 #{expense.id.slice(0, 6).toUpperCase()}
               </span>
             </div>
             <button
               aria-label="Close modal"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-[#64748B] flex items-center justify-center transition"
+              className="w-8 h-8 rounded-full border border-[#B0B8BF]/70 dark:border-[#3E4C59] text-[#6B7580] dark:text-[#B0B8BF] flex items-center justify-center hover:bg-[#EBEEF0] dark:hover:bg-[#242D35] transition"
             >
-              <span className="material-symbols-outlined text-[18px]">close</span>
+              <AppIcon name="close" size={17} />
             </button>
           </div>
         </div>
 
         {/* Scrollable Digital Receipt Body */}
-        <div className="overflow-y-auto no-scrollbar px-4 pt-4 pb-24 space-y-4">
-          <div className="relative bg-white rounded-2xl shadow-sm border border-[#E6E8EC] overflow-hidden">
-            {/* Top Indigo Gradient Accent */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#3346D3] via-indigo-500 to-blue-400" />
+        <div className="overflow-y-auto no-scrollbar px-5 pt-4 pb-24 space-y-4">
+          <div className="relative bg-white dark:bg-[#0F1B26] rounded-[20px] shadow-monex-card dark:shadow-monex-dark border border-[#EBEEF0] dark:border-[#32414F] overflow-hidden">
+            {/* Top Signature Brand Gradient Accent */}
+            <div className="h-1.5 w-full bg-monex-gradient" />
 
             <div className="p-5 pb-4">
-              {/* Category & Verified Pill */}
               <div className="flex items-center justify-between mb-3">
-                <div className="inline-flex items-center gap-1.5 bg-[#EEF0FB] text-[#3346D3] border border-[#DDE2F7] px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide">
+                <div className="inline-flex items-center gap-1.5 bg-[#0E33F3]/10 dark:bg-[#0E33F3]/25 text-[#0E33F3] dark:text-[#2FDAFF] px-2.5 py-1 rounded-[10px] text-[11px] font-semibold">
                   <span>{expense.poolName}</span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#12805C] bg-[#E7F5EE] px-2.5 py-0.5 rounded-full border border-[#12805C]/15">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#12805C]" />
-                  Verified in Ledger
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#12B76A] bg-[#12B76A]/10 px-2.5 py-0.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#12B76A]" />
+                  Verified
                 </span>
               </div>
 
-              {/* Merchant & Hero Amount */}
-              <div className="text-center my-3">
-                <div className="text-xs font-bold text-[#64748B] uppercase tracking-widest">
+              <div className="text-center my-4">
+                <div className="text-[13px] font-semibold text-[#6B7580] dark:text-[#B0B8BF]">
                   {expense.description}
                 </div>
-                <div className="text-3xl font-extrabold text-[#0F172A] tracking-tight mt-1 flex items-baseline justify-center gap-1.5">
-                  <span className="text-lg font-bold text-[#64748B]">AED</span>
-                  <span className="font-mono text-3xl font-bold tabular-nums">
-                    {expense.amountAed}
+                <div className="text-[30px] font-bold text-[#242D35] dark:text-[#F5F6F7] tracking-tight mt-1.5 flex items-baseline justify-center gap-1.5 tabular-nums">
+                  <span className="text-[16px] font-semibold text-[#6B7580] dark:text-[#9BA1A8]">
+                    AED
                   </span>
+                  <span>{expense.amountAed}</span>
                 </div>
-                <div className="text-[11px] text-[#64748B] font-medium mt-1">
-                  Total slip amount logged
+                <div className="text-[11.5px] text-[#9BA1A8] mt-1">
+                  Exact integer fils ledger entry
                 </div>
               </div>
 
-              {/* Dashed Perforation Divider with Side Cutouts */}
+              {/* Dashed Perforation Divider */}
               <div className="my-4 relative flex items-center justify-center">
-                <div className="w-full border-t border-dashed border-slate-300" />
-                <div className="absolute -left-7 w-4 h-4 bg-[#F6F7F9] rounded-full border border-[#E6E8EC]" />
-                <div className="absolute -right-7 w-4 h-4 bg-[#F6F7F9] rounded-full border border-[#E6E8EC]" />
-                <span className="absolute bg-white px-2 text-[10px] font-mono text-[#64748B] uppercase tracking-wider">
+                <div className="w-full border-t border-dashed border-[#DCDFE3] dark:border-[#3E4C59]" />
+                <div className="absolute -left-7 w-4 h-4 bg-[#F5F6F7] dark:bg-[#242D35] rounded-full" />
+                <div className="absolute -right-7 w-4 h-4 bg-[#F5F6F7] dark:bg-[#242D35] rounded-full" />
+                <span className="absolute bg-white dark:bg-[#0F1B26] px-2.5 text-[10px] font-semibold text-[#9BA1A8] uppercase tracking-wider">
                   Slip Details
                 </span>
               </div>
 
-              {/* Metadata Grid */}
-              <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span className="text-[#64748B] font-medium">Transaction Date</span>
-                  <span className="font-semibold text-[#0F172A] tabular-nums">{formattedDate}</span>
+              <div className="space-y-3 text-[13px]">
+                <div className="flex items-center justify-between py-1 border-b border-[#F5F6F7] dark:border-[#242D35]">
+                  <span className="text-[#6B7580] dark:text-[#9BA1A8]">Date</span>
+                  <span className="font-semibold text-[#242D35] dark:text-[#F5F6F7] tabular-nums">
+                    {formattedDate}
+                  </span>
                 </div>
-                <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span className="text-[#64748B] font-medium">Paid By</span>
-                  <div className="flex items-center gap-1.5 font-semibold text-[#0F172A]">
-                    <span className="w-5 h-5 rounded-full bg-[#3346D3] text-white text-[9px] flex items-center justify-center font-bold">
+                <div className="flex items-center justify-between py-1 border-b border-[#F5F6F7] dark:border-[#242D35]">
+                  <span className="text-[#6B7580] dark:text-[#9BA1A8]">Paid By</span>
+                  <div className="flex items-center gap-2 font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                    <span className="w-6 h-6 rounded-full bg-[#0E33F3] text-white text-[10px] flex items-center justify-center font-semibold">
                       {getInitials(expense.payerName)}
                     </span>
                     <span>{expense.payerName}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between py-1">
-                  <span className="text-[#64748B] font-medium">Expense Pool</span>
-                  <span className="font-semibold text-[#0F172A] font-mono">
+                  <span className="text-[#6B7580] dark:text-[#9BA1A8]">Expense Pool</span>
+                  <span className="font-semibold text-[#242D35] dark:text-[#F5F6F7] font-mono">
                     {expense.poolCode}
                   </span>
                 </div>
               </div>
             </div>
-
-            {/* Bottom Perforated Audit Footer */}
-            <div className="h-6 bg-[#F6F7F9]/60 border-t border-dashed border-slate-200 flex items-center justify-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
-              <span className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest px-1">
-                Split Mess Audit · Exact Fils
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
-            </div>
           </div>
 
-          {/* Expandable Physical Receipt Section */}
           {expense.receiptUrl && (
-            <div className="bg-white rounded-2xl border border-[#E6E8EC] shadow-sm p-4">
+            <div className="bg-white dark:bg-[#0F1B26] rounded-[20px] border border-[#EBEEF0] dark:border-[#32414F] shadow-monex-card-sm dark:shadow-monex-dark p-4">
               <button
                 type="button"
                 onClick={() => setShowImagePreview(!showImagePreview)}
                 className="w-full flex items-center justify-between text-left"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#0F172A] flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">photo_camera</span>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-[12px] bg-[#EBEEF0] dark:bg-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7] flex items-center justify-center">
+                    <AppIcon name="photo_camera" size={19} />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-[#0F172A]">Physical Receipt Scan</div>
-                    <div className="text-[11px] text-[#64748B]">
+                    <div className="text-[14px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                      Physical Receipt Scan
+                    </div>
+                    <div className="text-[12px] text-[#6B7580] dark:text-[#9BA1A8]">
                       {showImagePreview ? 'Tap to collapse' : 'Tap to view scan'}
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`material-symbols-outlined text-[#3346D3] transition-transform ${
+                <AppIcon
+                  name="expand_more"
+                  size={19}
+                  className={`text-[#0E33F3] dark:text-[#2FDAFF] transition-transform ${
                     showImagePreview ? 'rotate-180' : ''
                   }`}
-                >
-                  expand_more
-                </span>
+                />
               </button>
 
               {showImagePreview && (
-                <div className="mt-3 pt-3 border-t border-slate-100 rounded-xl overflow-hidden max-h-60 flex items-center justify-center bg-[#F6F7F9]">
+                <div className="mt-3 pt-3 border-t border-[#EBEEF0] dark:border-[#242D35] rounded-[14px] overflow-hidden max-h-60 flex items-center justify-center bg-[#F5F6F7] dark:bg-[#242D35]">
                   <img
                     src={expense.receiptUrl}
                     alt="Receipt Scan"
@@ -215,8 +209,8 @@ export const ReceiptLightbox: React.FC<ReceiptLightboxProps> = ({
           )}
         </div>
 
-        {/* Sticky Bottom 3-Column Action Row */}
-        <div className="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#E6E8EC] p-4 px-5 z-50">
+        {/* Sticky Bottom Action Row */}
+        <div className="absolute bottom-0 inset-x-0 bg-white/90 dark:bg-[#0F1B26]/95 backdrop-blur-md border-t border-[#DCDFE3]/70 dark:border-[#3E4C59]/70 p-4 px-5 z-50">
           <div className="grid grid-cols-3 gap-2.5">
             {canModify && onEdit ? (
               <button
@@ -225,9 +219,9 @@ export const ReceiptLightbox: React.FC<ReceiptLightboxProps> = ({
                   onEdit(expense);
                   onClose();
                 }}
-                className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl border border-slate-300 text-[#0F172A] font-bold text-xs hover:bg-slate-50 active:scale-[0.98] transition"
+                className="flex items-center justify-center gap-1.5 h-11 px-3 rounded-[14px] border border-[#B0B8BF] dark:border-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7] font-semibold text-[13px] hover:bg-[#F5F6F7] dark:hover:bg-[#242D35] active:scale-[0.98] transition"
               >
-                <span className="material-symbols-outlined text-[16px]">edit</span>
+                <AppIcon name="edit" size={15} />
                 <span>Edit</span>
               </button>
             ) : (
@@ -237,11 +231,9 @@ export const ReceiptLightbox: React.FC<ReceiptLightboxProps> = ({
             <button
               type="button"
               onClick={handleExport}
-              className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl border border-slate-300 text-[#0F172A] font-bold text-xs hover:bg-slate-50 active:scale-[0.98] transition"
+              className="flex items-center justify-center gap-1.5 h-11 px-3 rounded-[14px] border border-[#B0B8BF] dark:border-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7] font-semibold text-[13px] hover:bg-[#F5F6F7] dark:hover:bg-[#242D35] active:scale-[0.98] transition"
             >
-              <span className="material-symbols-outlined text-[16px]">
-                {exported ? 'check' : 'file_download'}
-              </span>
+              <AppIcon name={exported ? 'check' : 'file_download'} size={15} />
               <span>{isExporting ? '...' : exported ? 'Saved' : 'Export'}</span>
             </button>
 
@@ -262,9 +254,9 @@ export const ReceiptLightbox: React.FC<ReceiptLightboxProps> = ({
                     onClose();
                   }
                 }}
-                className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl border border-red-200 bg-[#FEECEB] text-[#D92D20] font-bold text-xs hover:bg-red-100 active:scale-[0.98] transition"
+                className="flex items-center justify-center gap-1.5 h-11 px-3 rounded-[14px] border border-[#EF4E4E]/30 bg-[#EF4E4E]/10 text-[#EF4E4E] font-semibold text-[13px] hover:bg-[#EF4E4E]/20 active:scale-[0.98] transition"
               >
-                <span className="material-symbols-outlined text-[16px]">delete</span>
+                <AppIcon name="delete" size={15} />
                 <span>Delete</span>
               </button>
             ) : (

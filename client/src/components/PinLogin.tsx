@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
+import { useTheme } from '../context/ThemeContext.tsx';
 import { api } from '../lib/api.ts';
 import { getInitials } from '../lib/format.ts';
+import { BrandMark } from './BrandMark.tsx';
+import { AppIcon } from './AppIcon.tsx';
 
 interface TenantProfile {
   id: string;
@@ -12,6 +15,7 @@ interface TenantProfile {
 
 export const PinLogin: React.FC = () => {
   const { login, register } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [members, setMembers] = useState<TenantProfile[]>([]);
   const [selectedUser, setSelectedUser] = useState<TenantProfile | null>(null);
   const [pin, setPin] = useState<string>('');
@@ -166,25 +170,25 @@ export const PinLogin: React.FC = () => {
   }, [showRegisterModal, members.length, isProfileMenuOpen, loading, pin, selectedUser]);
 
   return (
-    <div className="flex-1 flex flex-col justify-between max-w-[430px] mx-auto w-full min-h-screen bg-[#F6F7F9] select-none shadow-[0_12px_40px_-8px_rgba(15,23,42,0.12)] sm:border-x sm:border-[#E6E8EC]">
-      {/* Top Bar */}
-      <div className="px-6 pt-5 pb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#3346D3] flex items-center justify-center text-white shadow-[0_2px_8px_rgba(51,70,211,0.24)]">
-            <span className="material-symbols-outlined text-[17px]">receipt_long</span>
-          </div>
-          <span className="text-[15px] font-bold text-[#0F172A] tracking-[-0.02em]">
-            Split Mess
-          </span>
-        </div>
+    <div className="flex-1 flex flex-col justify-between max-w-[430px] mx-auto w-full min-h-screen bg-white dark:bg-[#0F1B26] select-none shadow-[0_12px_48px_-8px_rgba(15,27,38,0.16)] sm:border-x sm:border-[#DCDFE3]/70 dark:sm:border-[#32414F] transition-colors duration-200">
+      {/* Top Bar Controls */}
+      <div className="px-6 pt-5 pb-2 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="w-9 h-9 rounded-full border border-[#DCDFE3] dark:border-[#3E4C59] bg-[#F5F6F7] dark:bg-[#242D35] flex items-center justify-center text-[#6B7580] dark:text-[#B0B8BF] hover:text-[#242D35] dark:hover:text-[#F5F6F7] active:scale-95 transition-all"
+        >
+          <AppIcon name={isDark ? 'light_mode' : 'dark_mode'} size={17} />
+        </button>
 
         {members.length > 0 && (
           <button
             type="button"
             onClick={() => setShowRegisterModal(true)}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold text-[#0F172A] bg-white border border-[#E6E8EC] rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#F8FAFC] hover:border-slate-300 transition-colors active:scale-95"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 text-[12px] font-semibold text-[#242D35] dark:text-[#F5F6F7] bg-[#F5F6F7] dark:bg-[#242D35] border border-[#DCDFE3] dark:border-[#3E4C59] rounded-[12px] hover:border-[#B0B8BF] transition-colors active:scale-95"
           >
-            <span className="material-symbols-outlined text-[15px] text-[#64748B]">person_add</span>
+            <AppIcon name="person_add" size={15} className="text-[#0E33F3] dark:text-[#2FDAFF]" />
             <span>Enroll Room</span>
           </button>
         )}
@@ -194,113 +198,115 @@ export const PinLogin: React.FC = () => {
       <div className="flex-1 px-6 flex flex-col items-center justify-between pb-6">
         <div
           className={`w-full flex flex-col items-center ${
-            members.length === 0 ? 'flex-1 justify-center py-4' : 'pt-4'
+            members.length === 0 ? 'flex-1 justify-center py-4' : 'pt-2'
           }`}
         >
+          {/* Centered Bespoke Brand Stack */}
+          <div className="flex flex-col items-center text-center mb-6">
+            <BrandMark size={members.length === 0 ? 72 : 68} />
+            <h1 className="mt-3 text-[26px] font-bold text-[#242D35] dark:text-[#F5F6F7] tracking-[-0.03em] leading-none">
+              Split <span className="text-[#0E33F3] dark:text-[#2FDAFF]">Mess</span>
+            </h1>
+            <p className="mt-1.5 text-[12.5px] text-[#6B7580] dark:text-[#9BA1A8]">
+              {members.length === 0
+                ? 'Create your Room Admin account to start'
+                : 'Shared room expense ledger'}
+            </p>
+          </div>
+
           {/* Zero State: No members yet */}
           {members.length === 0 ? (
             <div className="w-full space-y-5">
-              {/* Welcome Header */}
-              <div className="px-1">
-                <h1 className="text-[22px] font-extrabold text-[#0F172A] tracking-[-0.03em] leading-tight">
-                  Welcome to Split Mess
-                </h1>
-                <p className="mt-1.5 text-[13px] text-[#64748B] leading-relaxed">
-                  Set up your Room Admin account first. You can add flatmates and assign shared pools right after.
-                </p>
-              </div>
-
-              {/* Setup Form Card */}
-              <div className="w-full bg-white rounded-2xl border border-[#E6E8EC] p-5 shadow-[0_2px_10px_-2px_rgba(15,23,42,0.05)]">
-                <div className="flex items-center gap-2.5 mb-1">
-                  <div className="w-10 h-10 rounded-xl bg-[#EEF0FB] text-[#3346D3] flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-                  </div>
+              <div className="w-full bg-[#F5F6F7] dark:bg-[#242D35] rounded-[20px] border border-[#DCDFE3] dark:border-[#3E4C59] p-5">
+                <form onSubmit={handleRegisterSubmit} className="space-y-4">
                   <div>
-                    <h2 className="text-sm font-bold text-[#0F172A]">Setup First Profile</h2>
-                    <p className="text-[11px] text-[#64748B]">Create the Room Admin account</p>
-                  </div>
-                </div>
-
-                <form onSubmit={handleRegisterSubmit} className="space-y-3.5 mt-4">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                    <label className="block text-[13px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] mb-1.5">
                       Full name
                     </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Full name"
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
-                      className="w-full h-11 px-3.5 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl text-sm font-medium text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]/20 focus:border-[#3346D3]"
-                    />
+                    <div className="relative">
+                      <AppIcon name="person" size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9BA1A8]" />
+                      <input
+                        type="text"
+                        required
+                        placeholder="Enter your name"
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                        className="monex-input w-full h-12 pl-11 pr-4 text-[15px]"
+                      />
+                    </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                    <label className="block text-[13px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] mb-1.5">
                       4-digit PIN
                     </label>
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={4}
-                      required
-                      placeholder="••••"
-                      value={newPin}
-                      onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
-                      className="w-full h-11 px-3.5 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl font-mono text-sm tracking-widest text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]/20 focus:border-[#3346D3]"
-                    />
+                    <div className="relative">
+                      <AppIcon name="lock" size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9BA1A8]" />
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={4}
+                        required
+                        placeholder="••••"
+                        value={newPin}
+                        onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
+                        className="monex-input w-full h-12 pl-11 pr-4 font-mono text-[15px] tracking-widest"
+                      />
+                    </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                    <label className="block text-[13px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] mb-1.5">
                       Phone (optional)
                     </label>
-                    <input
-                      type="tel"
-                      placeholder="+971 50 000 0000"
-                      value={newPhone}
-                      onChange={(e) => setNewPhone(e.target.value)}
-                      className="w-full h-11 px-3.5 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]/20 focus:border-[#3346D3]"
-                    />
+                    <div className="relative">
+                      <AppIcon name="call" size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9BA1A8]" />
+                      <input
+                        type="tel"
+                        placeholder="+971 50 000 0000"
+                        value={newPhone}
+                        onChange={(e) => setNewPhone(e.target.value)}
+                        className="monex-input w-full h-12 pl-11 pr-4 text-[15px]"
+                      />
+                    </div>
                   </div>
                   {registerError && (
-                    <div className="text-[#D92D20] text-xs bg-[#FEECEB] px-3 py-2 rounded-xl font-medium">
+                    <div className="text-[#EF4E4E] text-xs bg-[#EF4E4E]/10 border border-[#EF4E4E]/20 px-3.5 py-2.5 rounded-[12px] font-medium">
                       {registerError}
                     </div>
                   )}
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-11 bg-[#3346D3] hover:bg-[#2736B0] text-white rounded-xl text-sm font-semibold shadow-sm transition-colors active:scale-[0.98]"
+                    className="w-full h-12 bg-monex-cta text-white rounded-[14px] text-[15px] font-semibold uppercase tracking-[0.03em] shadow-monex-brand active:scale-[0.98] transition-all disabled:opacity-50"
                   >
                     {loading ? 'Creating...' : 'Create Admin Profile'}
                   </button>
                 </form>
               </div>
 
-              {/* Compact Room Setup Highlights */}
-              <div className="w-full bg-white/80 rounded-2xl border border-[#E6E8EC] p-4 space-y-3">
+              <div className="w-full bg-[#F5F6F7] dark:bg-[#242D35] rounded-[20px] border border-[#DCDFE3]/80 dark:border-[#3E4C59] p-4 space-y-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#EEF0FB] text-[#3346D3] flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[17px]">workspaces</span>
+                  <div className="w-10 h-10 rounded-[12px] bg-[#EBEEF0] dark:bg-[#3E4C59] text-[#0E33F3] dark:text-[#2FDAFF] flex items-center justify-center shrink-0">
+                    <AppIcon name="workspaces" size={19} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#0F172A]">4 Shared Pools Ready</p>
-                    <p className="text-[11px] text-[#64748B] leading-snug">
+                    <p className="text-[13px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                      4 Shared Pools Ready
+                    </p>
+                    <p className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF] leading-snug">
                       Mess, Cooking Gas, Drinking Water &amp; Maintenance pre-configured.
                     </p>
                   </div>
                 </div>
-
-                <div className="h-px bg-[#EEF0F4]" />
-
+                <div className="h-px bg-[#DCDFE3]/70 dark:bg-[#3E4C59]" />
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#E8F5EF] text-[#12805C] flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[17px]">calculate</span>
+                  <div className="w-10 h-10 rounded-[12px] bg-[#EBEEF0] dark:bg-[#3E4C59] text-[#0E33F3] dark:text-[#2FDAFF] flex items-center justify-center shrink-0">
+                    <AppIcon name="calculate" size={19} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#0F172A]">Exact AED / Fils Settlement</p>
-                    <p className="text-[11px] text-[#64748B] leading-snug">
+                    <p className="text-[13px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                      Exact AED / Fils Settlement
+                    </p>
+                    <p className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF] leading-snug">
                       Instant out-of-pocket offsets and automatic monthly cycle rollovers.
                     </p>
                   </div>
@@ -309,18 +315,18 @@ export const PinLogin: React.FC = () => {
             </div>
           ) : (
             <>
-              {/* Unified Profile Switcher */}
-              <div ref={profileMenuRef} className="relative w-full max-w-[320px] mb-7">
+              {/* Figma-Styled Input Profile Switcher */}
+              <div ref={profileMenuRef} className="relative w-full max-w-[332px] mb-6">
                 <button
                   type="button"
                   aria-label="Select Profile"
                   aria-haspopup="listbox"
                   aria-expanded={isProfileMenuOpen}
                   onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-                  className={`w-full px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-3 text-left transition-colors focus:outline-none ${
+                  className={`w-full px-3.5 py-2.5 rounded-[14px] border flex items-center justify-between gap-3 text-left transition-all focus:outline-none ${
                     isProfileMenuOpen
-                      ? 'bg-white border-[#3346D3] ring-2 ring-[#3346D3]/15 shadow-sm'
-                      : 'bg-white border-[#E6E8EC] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-slate-300'
+                      ? 'bg-white dark:bg-[#0F1B26] border-[#37ABFF] shadow-monex-focus'
+                      : 'bg-[#F5F6F7] dark:bg-[#242D35] border-[#DCDFE3] dark:border-[#3E4C59] hover:border-[#B0B8BF]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -328,36 +334,36 @@ export const PinLogin: React.FC = () => {
                       <img
                         src={selectedUser.avatar_url}
                         alt={selectedUser.name}
-                        className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#E6E8EC]"
+                        className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-[#0E33F3]/20"
                       />
                     ) : (
-                      <span className="w-10 h-10 rounded-full bg-[#3346D3] text-white font-semibold text-xs flex items-center justify-center shrink-0 tracking-tight">
+                      <span className="w-10 h-10 rounded-full bg-monex-gradient text-white font-semibold text-xs flex items-center justify-center shrink-0 tracking-tight">
                         {getInitials(selectedUser?.name)}
                       </span>
                     )}
                     <div className="flex flex-col min-w-0">
-                      <span className="text-[14px] font-semibold text-[#0F172A] leading-tight truncate">
+                      <span className="text-[15px] font-semibold text-[#242D35] dark:text-[#F5F6F7] leading-tight truncate">
                         {selectedUser?.name || 'Select roommate'}
                       </span>
-                      <span className="text-[12px] font-medium text-[#64748B] leading-tight mt-0.5">
-                        {selectedUser?.role === 'admin' ? 'Admin' : 'Roommate'}
+                      <span className="text-[12px] font-medium text-[#6B7580] dark:text-[#B0B8BF] leading-tight mt-0.5">
+                        {selectedUser?.role === 'admin' ? 'Room Admin' : 'Roommate'}
                       </span>
                     </div>
                   </div>
-                  <span
-                    className={`material-symbols-outlined text-[20px] text-[#64748B] shrink-0 transition-transform duration-150 ${
-                      isProfileMenuOpen ? 'rotate-180 text-[#3346D3]' : ''
+                  <AppIcon
+                    name="expand_more"
+                    size={18}
+                    className={`text-[#6B7580] dark:text-[#B0B8BF] transition-transform duration-150 ${
+                      isProfileMenuOpen ? 'rotate-180 text-[#0E33F3] dark:text-[#2FDAFF]' : ''
                     }`}
-                  >
-                    unfold_more
-                  </span>
+                  />
                 </button>
 
                 {isProfileMenuOpen && (
                   <div
                     role="listbox"
                     aria-label="Select Profile"
-                    className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 bg-white rounded-2xl border border-[#E6E8EC] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)] p-1.5"
+                    className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 bg-white dark:bg-[#182634] rounded-[16px] border border-[#DCDFE3] dark:border-[#3E4C59] shadow-monex-card dark:shadow-monex-dark p-1.5"
                   >
                     <div className="max-h-56 overflow-y-auto no-scrollbar space-y-0.5">
                       {members.map((m) => {
@@ -372,10 +378,10 @@ export const PinLogin: React.FC = () => {
                               handleSelectTenant(m);
                               setIsProfileMenuOpen(false);
                             }}
-                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left transition-colors ${
+                            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-[12px] text-left transition-colors ${
                               isSelected
-                                ? 'bg-[#EEF0FB] text-[#2736B0]'
-                                : 'text-[#0F172A] hover:bg-[#F6F7F9]'
+                                ? 'bg-[#0E33F3]/10 dark:bg-[#0E33F3]/25 text-[#0E33F3] dark:text-[#F5F6F7]'
+                                : 'text-[#242D35] dark:text-[#F5F6F7] hover:bg-[#F5F6F7] dark:hover:bg-[#242D35]'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -383,36 +389,30 @@ export const PinLogin: React.FC = () => {
                                 <img
                                   src={m.avatar_url}
                                   alt={m.name}
-                                  className="w-8 h-8 rounded-full object-cover shrink-0 border border-[#E6E8EC]"
+                                  className="w-8 h-8 rounded-full object-cover shrink-0"
                                 />
                               ) : (
                                 <span
                                   className={`w-8 h-8 rounded-full font-semibold text-[11px] flex items-center justify-center shrink-0 ${
                                     isSelected
-                                      ? 'bg-[#3346D3] text-white'
-                                      : 'bg-[#F1F5F9] text-[#475569]'
+                                      ? 'bg-[#0E33F3] text-white'
+                                      : 'bg-[#EBEEF0] dark:bg-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7]'
                                   }`}
                                 >
                                   {getInitials(m.name)}
                                 </span>
                               )}
                               <div className="flex flex-col min-w-0">
-                                <span className="text-[13px] font-semibold leading-tight truncate">
+                                <span className="text-[14px] font-semibold leading-tight truncate">
                                   {m.name}
                                 </span>
-                                <span
-                                  className={`text-[11px] font-medium leading-tight mt-0.5 ${
-                                    isSelected ? 'text-[#3346D3]/80' : 'text-[#64748B]'
-                                  }`}
-                                >
-                                  {m.role === 'admin' ? 'Admin' : 'Roommate'}
+                                <span className="text-[11px] font-medium text-[#6B7580] dark:text-[#B0B8BF] leading-tight mt-0.5">
+                                  {m.role === 'admin' ? 'Room Admin' : 'Roommate'}
                                 </span>
                               </div>
                             </div>
                             {isSelected && (
-                              <span className="material-symbols-outlined text-[18px] text-[#3346D3] shrink-0">
-                                check
-                              </span>
+                              <AppIcon name="check" size={17} className="text-[#0E33F3] dark:text-[#2FDAFF]" />
                             )}
                           </button>
                         );
@@ -423,12 +423,15 @@ export const PinLogin: React.FC = () => {
               </div>
 
               {/* PIN Heading & 4 Structured Digit Slots */}
-              <div className="text-center mb-5">
-                <h1 id="pin-prompt" className="text-[20px] font-bold text-[#0F172A] tracking-[-0.02em]">
-                  Enter your PIN
-                </h1>
-                <p className="text-[12px] font-medium text-[#64748B] mt-1">
-                  4-digit access code for {selectedUser?.name?.split(' ')[0] || 'your account'}
+              <div className="text-center mb-4">
+                <h2
+                  id="pin-prompt"
+                  className="text-[18px] font-semibold text-[#242D35] dark:text-[#F5F6F7] tracking-[-0.01em]"
+                >
+                  Enter your 4-digit PIN
+                </h2>
+                <p className="text-[12.5px] text-[#6B7580] dark:text-[#B0B8BF] mt-0.5">
+                  Signing in as {selectedUser?.name?.split(' ')[0] || 'your account'}
                 </p>
               </div>
 
@@ -445,30 +448,30 @@ export const PinLogin: React.FC = () => {
                     <div
                       key={idx}
                       data-index={idx}
-                      className={`w-12 h-14 rounded-2xl flex items-center justify-center transition-colors duration-150 ${
+                      className={`w-[52px] h-[56px] rounded-[14px] flex items-center justify-center transition-all duration-150 ${
                         errorStatus
-                          ? 'bg-[#FEECEB]/60 border-2 border-[#D92D20]'
+                          ? 'bg-[#EF4E4E]/10 border-2 border-[#EF4E4E]'
                           : successStatus
-                          ? 'bg-[#E7F5EE]/70 border-2 border-[#12805C]'
+                          ? 'bg-[#12B76A]/10 border-2 border-[#12B76A]'
                           : isCurrent
-                          ? 'bg-white border-2 border-[#3346D3] shadow-[0_0_0_4px_rgba(51,70,211,0.08)]'
+                          ? 'bg-white dark:bg-[#0F1B26] border-[1.5px] border-[#37ABFF] shadow-monex-focus'
                           : isFilled
-                          ? 'bg-white border border-[#CBD5E1] shadow-[0_1px_2px_rgba(15,23,42,0.04)]'
-                          : 'bg-white/80 border border-[#E6E8EC]'
+                          ? 'bg-[#F5F6F7] dark:bg-[#242D35] border border-[#0E33F3]/40'
+                          : 'bg-[#F5F6F7] dark:bg-[#242D35] border border-[#DCDFE3] dark:border-[#3E4C59]'
                       }`}
                     >
                       {isFilled ? (
                         <span
-                          className={`w-2.5 h-2.5 rounded-full ${
+                          className={`w-3 h-3 rounded-full ${
                             errorStatus
-                              ? 'bg-[#D92D20]'
+                              ? 'bg-[#EF4E4E]'
                               : successStatus
-                              ? 'bg-[#12805C]'
-                              : 'bg-[#0F172A]'
+                              ? 'bg-[#12B76A]'
+                              : 'bg-[#0E33F3] dark:bg-[#2FDAFF]'
                           }`}
                         />
                       ) : isCurrent ? (
-                        <span className="w-0.5 h-5 rounded-full bg-[#3346D3]/60" />
+                        <span className="w-0.5 h-5 rounded-full bg-[#0E33F3] dark:bg-[#2FDAFF]" />
                       ) : null}
                     </div>
                   );
@@ -478,25 +481,25 @@ export const PinLogin: React.FC = () => {
               {/* Status Feedback */}
               <div
                 id="status-toast"
-                className={`h-8 flex items-center justify-center mt-2 mb-3 transition-opacity duration-150 ${
+                className={`h-8 flex items-center justify-center mt-2 mb-2 transition-opacity duration-150 ${
                   errorStatus || successStatus ? 'opacity-100' : 'opacity-0'
                 }`}
               >
                 {errorStatus ? (
-                  <span className="text-[12px] font-semibold text-[#D92D20] flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[15px]">error</span>
+                  <span className="text-[12.5px] font-semibold text-[#EF4E4E] flex items-center gap-1.5">
+                    <AppIcon name="error" size={15} />
                     <span>{errorStatus}</span>
                   </span>
                 ) : successStatus ? (
-                  <span className="text-[12px] font-semibold text-[#12805C] flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[15px]">check_circle</span>
+                  <span className="text-[12.5px] font-semibold text-[#12B76A] flex items-center gap-1.5">
+                    <AppIcon name="check_circle" size={15} />
                     <span>{successStatus}</span>
                   </span>
                 ) : null}
               </div>
 
-              {/* Modern 3x4 Fintech Keypad */}
-              <div className="w-full max-w-[320px] grid grid-cols-3 gap-2.5 mt-1">
+              {/* Clean Monex 3x4 Keypad */}
+              <div className="w-full max-w-[332px] grid grid-cols-3 gap-3 mt-1">
                 {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
                   <button
                     key={digit}
@@ -504,7 +507,7 @@ export const PinLogin: React.FC = () => {
                     data-val={digit}
                     disabled={loading}
                     onClick={() => handleKeyPress(digit)}
-                    className="key-btn h-[56px] rounded-2xl bg-white text-[#0F172A] font-semibold text-[22px] tabular-nums flex items-center justify-center border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#F8FAFC] hover:border-[#CBD5E1] active:bg-[#EEF0FB] active:border-[#3346D3]/40 active:text-[#3346D3] active:scale-[0.97] transition-[background-color,border-color,color,transform] duration-100 disabled:opacity-50"
+                    className="key-btn h-[58px] rounded-[16px] bg-[#F5F6F7] dark:bg-[#242D35] text-[#242D35] dark:text-[#F5F6F7] font-semibold text-[22px] tabular-nums flex items-center justify-center border border-[#DCDFE3]/80 dark:border-[#3E4C59] hover:bg-[#EBEEF0] dark:hover:bg-[#32414F] active:bg-[#0E33F3] active:text-white active:border-[#0E33F3] active:scale-[0.96] transition-all duration-100 disabled:opacity-50"
                   >
                     {digit}
                   </button>
@@ -516,7 +519,7 @@ export const PinLogin: React.FC = () => {
                   aria-label="Clear PIN"
                   disabled={loading || pin.length === 0}
                   onClick={handleClearPin}
-                  className="key-btn h-[56px] rounded-2xl flex items-center justify-center text-[13px] font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-white/80 active:scale-[0.97] transition-[background-color,color,transform] duration-100 disabled:opacity-35"
+                  className="key-btn h-[58px] rounded-[16px] flex items-center justify-center text-[13px] font-semibold text-[#6B7580] dark:text-[#9BA1A8] hover:text-[#242D35] dark:hover:text-[#F5F6F7] hover:bg-[#F5F6F7] dark:hover:bg-[#242D35] active:scale-[0.96] transition-all duration-100 disabled:opacity-35"
                 >
                   Clear
                 </button>
@@ -526,7 +529,7 @@ export const PinLogin: React.FC = () => {
                   data-val="0"
                   disabled={loading}
                   onClick={() => handleKeyPress('0')}
-                  className="key-btn h-[56px] rounded-2xl bg-white text-[#0F172A] font-semibold text-[22px] tabular-nums flex items-center justify-center border border-[#E6E8EC] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#F8FAFC] hover:border-[#CBD5E1] active:bg-[#EEF0FB] active:border-[#3346D3]/40 active:text-[#3346D3] active:scale-[0.97] transition-[background-color,border-color,color,transform] duration-100 disabled:opacity-50"
+                  className="key-btn h-[58px] rounded-[16px] bg-[#F5F6F7] dark:bg-[#242D35] text-[#242D35] dark:text-[#F5F6F7] font-semibold text-[22px] tabular-nums flex items-center justify-center border border-[#DCDFE3]/80 dark:border-[#3E4C59] hover:bg-[#EBEEF0] dark:hover:bg-[#32414F] active:bg-[#0E33F3] active:text-white active:border-[#0E33F3] active:scale-[0.96] transition-all duration-100 disabled:opacity-50"
                 >
                   0
                 </button>
@@ -537,47 +540,60 @@ export const PinLogin: React.FC = () => {
                   aria-label="Delete Digit"
                   disabled={loading || pin.length === 0}
                   onClick={handleBackspace}
-                  className="key-btn h-[56px] rounded-2xl flex items-center justify-center text-[#64748B] hover:text-[#0F172A] hover:bg-white/80 active:scale-[0.97] transition-[background-color,color,transform] duration-100 disabled:opacity-35"
+                  className="key-btn h-[58px] rounded-[16px] flex items-center justify-center text-[#6B7580] dark:text-[#9BA1A8] hover:text-[#242D35] dark:hover:text-[#F5F6F7] hover:bg-[#F5F6F7] dark:hover:bg-[#242D35] active:scale-[0.96] transition-all duration-100 disabled:opacity-35"
                 >
-                  <span className="material-symbols-outlined text-[22px]">backspace</span>
+                  <AppIcon name="backspace" size={21} />
                 </button>
               </div>
             </>
           )}
         </div>
 
-        {/* Quiet Footer */}
-        <div className="pt-6 text-center">
-          <p className="text-[11px] font-medium text-[#94A3B8]">
-            Private shared flat ledger
-          </p>
+        {/* Bottom Prompt matching Figma register link */}
+        <div className="pt-5 text-center">
+          {members.length > 0 ? (
+            <p className="text-[13px] text-[#6B7580] dark:text-[#9BA1A8]">
+              New flatmate?{' '}
+              <button
+                type="button"
+                onClick={() => setShowRegisterModal(true)}
+                className="font-semibold text-[#0E33F3] dark:text-[#2FDAFF] hover:underline"
+              >
+                Register here
+              </button>
+            </p>
+          ) : (
+            <p className="text-[12px] text-[#9BA1A8]">Private shared flat ledger</p>
+          )}
         </div>
       </div>
 
       {/* Enroll Modal */}
       {showRegisterModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#0F172A]/50 backdrop-blur-[2.5px] flex items-center justify-center p-5"
+          className="fixed inset-0 z-50 bg-[#0F1B26]/55 backdrop-blur-[3px] flex items-center justify-center p-5"
           onClick={() => setShowRegisterModal(false)}
         >
           <div
-            className="bg-white w-full max-w-sm rounded-2xl border border-[#E6E8EC] p-5 shadow-2xl"
+            className="bg-white dark:bg-[#0F1B26] w-full max-w-sm rounded-[24px] border border-[#DCDFE3] dark:border-[#3E4C59] p-5 shadow-monex-card dark:shadow-monex-dark"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#E6E8EC]">
-              <h3 className="text-base font-bold text-[#0F172A]">Enroll Flatmate</h3>
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#EBEEF0] dark:border-[#242D35]">
+              <h3 className="text-[17px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
+                Enroll Flatmate
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowRegisterModal(false)}
-                className="w-8 h-8 rounded-full bg-[#F6F7F9] text-[#64748B] hover:text-[#0F172A] flex items-center justify-center"
+                className="w-8 h-8 rounded-full border border-[#B0B8BF]/60 dark:border-[#3E4C59] text-[#6B7580] dark:text-[#B0B8BF] flex items-center justify-center"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <AppIcon name="close" size={17} />
               </button>
             </div>
 
-            <form onSubmit={handleRegisterSubmit} className="space-y-3">
+            <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
+                <label className="block text-[13px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] mb-1">
                   Full Name
                 </label>
                 <input
@@ -586,11 +602,11 @@ export const PinLogin: React.FC = () => {
                   placeholder="Full name"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="w-full h-10 px-3 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]"
+                  className="monex-input w-full h-11 px-3.5 text-[14px]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
+                <label className="block text-[13px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] mb-1">
                   4-Digit Access PIN
                 </label>
                 <input
@@ -600,11 +616,11 @@ export const PinLogin: React.FC = () => {
                   placeholder="••••"
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
-                  className="w-full h-10 px-3 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl font-mono text-sm tracking-widest text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]"
+                  className="monex-input w-full h-11 px-3.5 font-mono text-[14px] tracking-widest"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
+                <label className="block text-[13px] font-semibold text-[#6B7580] dark:text-[#B0B8BF] mb-1">
                   Phone (Optional)
                 </label>
                 <input
@@ -612,12 +628,12 @@ export const PinLogin: React.FC = () => {
                   placeholder="+971 50 123 4567"
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
-                  className="w-full h-10 px-3 bg-[#F6F7F9] border border-[#E6E8EC] rounded-xl text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3346D3]"
+                  className="monex-input w-full h-11 px-3.5 text-[14px]"
                 />
               </div>
 
               {registerError && (
-                <div className="text-[#D92D20] text-xs bg-[#FEECEB] px-3 py-2 rounded-xl font-medium">
+                <div className="text-[#EF4E4E] text-xs bg-[#EF4E4E]/10 px-3 py-2 rounded-[12px] font-medium">
                   {registerError}
                 </div>
               )}
@@ -626,14 +642,14 @@ export const PinLogin: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowRegisterModal(false)}
-                  className="h-10 rounded-xl bg-[#F6F7F9] border border-[#E6E8EC] text-[#0F172A] text-xs font-semibold hover:bg-[#E6E8EC]/60"
+                  className="h-11 rounded-[14px] bg-[#F5F6F7] dark:bg-[#242D35] border border-[#DCDFE3] dark:border-[#3E4C59] text-[#242D35] dark:text-[#F5F6F7] text-[13px] font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="h-10 rounded-xl bg-[#3346D3] hover:bg-[#2736B0] text-white text-xs font-bold shadow-sm"
+                  className="h-11 rounded-[14px] bg-monex-cta text-white text-[13px] font-semibold uppercase tracking-wide shadow-monex-brand"
                 >
                   {loading ? 'Enrolling...' : 'Enroll'}
                 </button>
