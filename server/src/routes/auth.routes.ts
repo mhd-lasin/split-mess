@@ -484,7 +484,7 @@ authRouter.get('/session', optionalAuthenticateToken, async (req: Request, res: 
       `SELECT ep.id, ep.code, ep.name 
        FROM expense_pools ep
        JOIN pool_members pm ON pm.pool_id = ep.id
-       WHERE pm.user_id = $1 AND pm.is_active = true
+       WHERE pm.user_id = $1 AND pm.is_active = true AND ep.is_active = true
        ORDER BY ep.code;`,
       [user.id]
     );
@@ -525,7 +525,7 @@ authRouter.get('/me', authenticateToken, async (req: Request, res: Response): Pr
       `SELECT ep.id, ep.code, ep.name 
        FROM expense_pools ep
        JOIN pool_members pm ON pm.pool_id = ep.id
-       WHERE pm.user_id = $1 AND pm.is_active = true
+       WHERE pm.user_id = $1 AND pm.is_active = true AND ep.is_active = true
        ORDER BY ep.code;`,
       [user.id]
     );

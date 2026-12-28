@@ -100,7 +100,7 @@ C:\Split Mess\
 │       ├── pages/
 │       │   ├── Dashboard.tsx         # Live balance + Pool cards
 │       │   ├── AddExpense.tsx        # Quick log + camera receipt upload
-│       │   ├── PoolBreakdown.tsx     # Mess, Gas, Water, Maintenance tables
+│       │   ├── PoolBreakdown.tsx     # Mess, Gas, Water tables
 │       │   └── SettlementAdmin.tsx   # Admin cycle freeze & rollover review
 │       ├── lib/
 │       │   ├── api.ts                # Fetch wrapper with cookie credentials
@@ -157,7 +157,7 @@ C:\Split Mess\
 2. The user snaps a photo of the grocery or gas receipt directly through the device's hardware camera.
 3. The image is previewed instantly on client via `URL.createObjectURL(file)`.
 4. On "Save Expense", client submits a `multipart/form-data` payload containing:
-   - `poolId`: Target pool UUID (`MESS`, `GAS`, `WATER`, or `MAINTENANCE`).
+   - `poolId`: Target pool UUID (`MESS`, `GAS`, or `WATER`).
    - `amountFils`: Integer fils (e.g., input of `125.50` AED is converted to `12550` before submission).
    - `description`: String (e.g., "Al Madina Supermarket - Chicken & Rice").
    - `receipt`: The binary image file.
@@ -206,7 +206,7 @@ When Admin triggers `POST /api/v1/cycles/:id/close`:
 - `POST /:id/close`: (Admin only) Executes settlement calculation, writes snapshots, and opens next cycle.
 
 ### 5.3 Pools & Memberships (`/api/v1/pools`)
-- `GET /`: Lists all 4 pools (`MESS`, `GAS`, `WATER`, `MAINTENANCE`) with active member rosters and current cycle total.
+- `GET /`: Lists all 3 pools (`MESS`, `GAS`, `WATER`) with active member rosters and current cycle total.
 - `GET /:id/members`: Enrolled members for a given pool.
 
 ### 5.4 Expenses (`/api/v1/expenses`)

@@ -164,8 +164,8 @@ expensesRouter.post(
       }
       const cycleId = cycleRes.rows[0].id;
 
-      // Verify pool exists
-      const poolRes = await db.query(`SELECT id FROM expense_pools WHERE id = $1;`, [poolId]);
+      // Verify pool exists and is active
+      const poolRes = await db.query(`SELECT id FROM expense_pools WHERE id = $1 AND is_active = true;`, [poolId]);
       if (poolRes.rowCount === 0) {
         if (req.file) {
           await deleteReceiptFile(req.file.filename);

@@ -161,7 +161,7 @@ CREATE TABLE billing_cycles (
 -- 3. EXPENSE_POOLS
 CREATE TABLE expense_pools (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    code VARCHAR(20) NOT NULL UNIQUE, -- E.g. 'MESS', 'GAS', 'WATER', 'MAINTENANCE'
+    code VARCHAR(20) NOT NULL UNIQUE, -- E.g. 'MESS', 'GAS', 'WATER'
     name VARCHAR(100) NOT NULL,
     description TEXT,
     is_active BOOLEAN NOT NULL DEFAULT true,
@@ -249,15 +249,14 @@ CREATE INDEX idx_settlement_snapshots_cycle ON settlement_snapshots(billing_cycl
   1. `MESS`: Flat Grocery & Meal Supplies.
   2. `GAS`: Cooking Gas Cylinder & Refills.
   3. `WATER`: 5-Gallon Drinking Water Delivery.
-  4. `MAINTENANCE`: Common Cleaning, Supplies & Minor Repairs.
 - **Users & Roles (All initialized with 4-digit PIN `1234`):**
-  - **Member A (Admin):** Full resident flatmate. Role: `admin`. Enrolled in: `MESS`, `GAS`, `WATER`, `MAINTENANCE`.
-  - **Member B:** Full resident flatmate. Role: `member`. Enrolled in: `MESS`, `GAS`, `WATER`, `MAINTENANCE`.
-  - **Member C:** Full resident flatmate. Role: `member`. Enrolled in: `MESS`, `GAS`, `WATER`, `MAINTENANCE`.
-  - **Member D:** Full resident flatmate. Role: `member`. Enrolled in: `MESS`, `GAS`, `WATER`, `MAINTENANCE`.
-  - **Member E:** Full resident flatmate. Role: `member`. Enrolled in: `MESS`, `GAS`, `WATER`, `MAINTENANCE`.
-  - **Member F:** Utility resident (cooks independently). Role: `member`. Enrolled in: `GAS`, `WATER`, `MAINTENANCE` (EXCLUDED from `MESS`).
-  - **Member G:** Utility resident (cooks independently). Role: `member`. Enrolled in: `GAS`, `WATER`, `MAINTENANCE` (EXCLUDED from `MESS`).
+  - **Member A (Admin):** Full resident flatmate. Role: `admin`. Enrolled in: `MESS`, `GAS`, `WATER`.
+  - **Member B:** Full resident flatmate. Role: `member`. Enrolled in: `MESS`, `GAS`, `WATER`.
+  - **Member C:** Full resident flatmate. Role: `member`. Enrolled in: `MESS`, `GAS`, `WATER`.
+  - **Member D:** Full resident flatmate. Role: `member`. Enrolled in: `MESS`, `GAS`, `WATER`.
+  - **Member E:** Full resident flatmate. Role: `member`. Enrolled in: `MESS`, `GAS`, `WATER`.
+  - **Member F:** Utility resident (cooks independently). Role: `member`. Enrolled in: `GAS`, `WATER` (EXCLUDED from `MESS`).
+  - **Member G:** Utility resident (cooks independently). Role: `member`. Enrolled in: `GAS`, `WATER` (EXCLUDED from `MESS`).
   - **Member H (External):** Partition/Neighbor room. Role: `external`. Enrolled in: `WATER` ONLY.
 
 ### 4.2 Seed SQL Execution Script
@@ -280,9 +279,8 @@ VALUES (
 -- 2. Insert Pools
 INSERT INTO expense_pools (id, code, name, description) VALUES
 ('p0000000-0000-0000-0000-000000000001', 'MESS', 'Mess Groceries & Food', 'Daily kitchen supplies, meat, vegetables, and pantry items'),
-('p0000000-0000-0000-0000-000000000002', 'GAS', 'Cooking Gas Cylinder', 'Gas cylinder refill and maintenance costs'),
-('p0000000-0000-0000-0000-000000000003', 'WATER', 'Drinking Water Delivery', '5-gallon bottled drinking water coupons and dispenser upkeep'),
-('p0000000-0000-0000-0000-000000000004', 'MAINTENANCE', 'Flat Maintenance & Cleaning', 'Cleaning supplies, trash bags, light bulbs, and common repairs');
+('p0000000-0000-0000-0000-000000000002', 'GAS', 'Cooking Gas Cylinder', 'Gas cylinder refill and upkeep costs'),
+('p0000000-0000-0000-0000-000000000003', 'WATER', 'Drinking Water Delivery', '5-gallon bottled drinking water coupons and dispenser upkeep');
 
 -- 3. Insert Users (All PIN '1234')
 INSERT INTO users (id, name, phone, pin_hash, role) VALUES
@@ -325,16 +323,6 @@ INSERT INTO pool_members (pool_id, user_id) VALUES
 ('p0000000-0000-0000-0000-000000000003', 'u0000000-0000-0000-0000-00000000000f'),
 ('p0000000-0000-0000-0000-000000000003', 'u0000000-0000-0000-0000-00000000000g'),
 ('p0000000-0000-0000-0000-000000000003', 'u0000000-0000-0000-0000-00000000000h');
-
--- MAINTENANCE Pool: Members A, B, C, D, E, F, G (7 members)
-INSERT INTO pool_members (pool_id, user_id) VALUES
-('p0000000-0000-0000-0000-000000000004', 'u0000000-0000-0000-0000-00000000000a'),
-('p0000000-0000-0000-0000-000000000004', 'u0000000-0000-0000-0000-00000000000b'),
-('p0000000-0000-0000-0000-000000000004', 'u0000000-0000-0000-0000-00000000000c'),
-('p0000000-0000-0000-0000-000000000004', 'u0000000-0000-0000-0000-00000000000d'),
-('p0000000-0000-0000-0000-000000000004', 'u0000000-0000-0000-0000-00000000000e'),
-('p0000000-0000-0000-0000-000000000004', 'u0000000-0000-0000-0000-00000000000f'),
-('p0000000-0000-0000-0000-000000000004', 'u0000000-0000-0000-0000-00000000000g');
 
 -- 5. Initialize Member Balances for Open Cycle '2026-11' (Opening balance = 0)
 INSERT INTO member_balances (billing_cycle_id, user_id, opening_balance_fils, pool_share_fils, paid_out_of_pocket_fils, net_balance_fils)

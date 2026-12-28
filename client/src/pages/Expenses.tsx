@@ -15,7 +15,6 @@ const POOL_ICON: Record<string, { icon: string; color: string }> = {
   MESS: { icon: 'shopping_basket', color: '#0E33F3' },
   GAS: { icon: 'local_fire_department', color: '#1262FB' },
   WATER: { icon: 'water_drop', color: '#37ABFF' },
-  MAINTENANCE: { icon: 'build', color: '#2FDAFF' },
 };
 
 const WEEK_DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fri', 'Sa', 'Su'];
@@ -85,8 +84,6 @@ export const Expenses: React.FC<ExpensesProps> = ({
         return 'Gas';
       case 'WATER':
         return 'Water';
-      case 'MAINTENANCE':
-        return 'Maintenance';
       default:
         return name.split('/')[0].split(' ')[0];
     }

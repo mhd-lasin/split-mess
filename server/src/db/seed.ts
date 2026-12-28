@@ -24,9 +24,8 @@ export async function seedDatabase() {
   // 3. Insert Expense Pools
   const poolsData = [
     { code: 'MESS', name: 'Mess/Groceries', desc: 'Daily kitchen supplies, groceries, meat, and vegetables' },
-    { code: 'GAS', name: 'Cooking Gas', desc: 'Cooking gas cylinder refills and maintenance' },
+    { code: 'GAS', name: 'Cooking Gas', desc: 'Cooking gas cylinder refills and upkeep' },
     { code: 'WATER', name: 'Drinking Water', desc: '5-gallon bottled drinking water coupons and dispenser' },
-    { code: 'MAINTENANCE', name: 'Room Maintenance', desc: 'Flat cleaning supplies, consumables, and common repairs' },
   ];
 
   const poolMap: Record<string, string> = {};
@@ -70,17 +69,17 @@ export async function seedDatabase() {
   }
 
   // 5. Enroll Pool Members
-  // - Members A, B, C, D, E enrolled in MESS, GAS, WATER, MAINTENANCE
-  // - Members F, G enrolled in GAS, WATER, MAINTENANCE (Excluded from MESS)
+  // - Members A, B, C, D, E enrolled in MESS, GAS, WATER
+  // - Members F, G enrolled in GAS, WATER (Excluded from MESS)
   // - Member H enrolled ONLY in WATER
   const enrollments: Array<{ user: string; pools: string[] }> = [
-    { user: 'Member A', pools: ['MESS', 'GAS', 'WATER', 'MAINTENANCE'] },
-    { user: 'Member B', pools: ['MESS', 'GAS', 'WATER', 'MAINTENANCE'] },
-    { user: 'Member C', pools: ['MESS', 'GAS', 'WATER', 'MAINTENANCE'] },
-    { user: 'Member D', pools: ['MESS', 'GAS', 'WATER', 'MAINTENANCE'] },
-    { user: 'Member E', pools: ['MESS', 'GAS', 'WATER', 'MAINTENANCE'] },
-    { user: 'Member F', pools: ['GAS', 'WATER', 'MAINTENANCE'] },
-    { user: 'Member G', pools: ['GAS', 'WATER', 'MAINTENANCE'] },
+    { user: 'Member A', pools: ['MESS', 'GAS', 'WATER'] },
+    { user: 'Member B', pools: ['MESS', 'GAS', 'WATER'] },
+    { user: 'Member C', pools: ['MESS', 'GAS', 'WATER'] },
+    { user: 'Member D', pools: ['MESS', 'GAS', 'WATER'] },
+    { user: 'Member E', pools: ['MESS', 'GAS', 'WATER'] },
+    { user: 'Member F', pools: ['GAS', 'WATER'] },
+    { user: 'Member G', pools: ['GAS', 'WATER'] },
     { user: 'Member H', pools: ['WATER'] },
   ];
 

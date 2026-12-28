@@ -290,10 +290,10 @@ export const PinLogin: React.FC = () => {
                   </div>
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-[#242D35] dark:text-[#F5F6F7]">
-                      4 Shared Pools Ready
+                      3 Shared Pools Ready
                     </p>
                     <p className="text-[12px] text-[#6B7580] dark:text-[#B0B8BF] leading-snug">
-                      Mess, Cooking Gas, Drinking Water &amp; Maintenance pre-configured.
+                      Mess, Cooking Gas &amp; Drinking Water pre-configured.
                     </p>
                   </div>
                 </div>

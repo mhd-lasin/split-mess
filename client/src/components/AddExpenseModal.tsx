@@ -16,7 +16,6 @@ const POOL_ICON: Record<string, string> = {
   MESS: 'shopping_basket',
   GAS: 'local_fire_department',
   WATER: 'water_drop',
-  MAINTENANCE: 'build',
 };
 
 const WEEK_DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fri', 'Sa', 'Su'];
@@ -356,7 +355,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
               </div>
             </section>
 
-            {/* Expense Pool 4-Column Grid + Full-Width Receipt Attachment (Zero Horizontal Scroll) */}
+            {/* Expense Pool 3-Column Grid + Full-Width Receipt Attachment (Zero Horizontal Scroll) */}
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[15px] font-semibold text-[#9BA1A8] dark:text-[#B0B8BF]">
@@ -367,7 +366,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {pools.map((pool) => {
                   const code = pool.code.toUpperCase();
                   const isSelected = poolCode.toUpperCase() === code;
@@ -379,8 +378,6 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                       ? 'Gas'
                       : code === 'WATER'
                       ? 'Water'
-                      : code === 'MAINTENANCE'
-                      ? 'Maint'
                       : pool.name.split('/')[0].split(' ')[0];
 
                   return (

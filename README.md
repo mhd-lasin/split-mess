@@ -18,7 +18,7 @@
 
 ## Why Split Mess?
 
-Managing shared living expenses in communal flats (groceries, cooking gas, drinking water, maintenance) breaks down quickly in spreadsheets and generic bill-splitting apps:
+Managing shared living expenses in communal flats (groceries, cooking gas, drinking water) breaks down quickly in spreadsheets and generic bill-splitting apps:
 
 - **Unequal participation:** Some roommates eat in the shared mess while others only share cooking gas or water — and external neighbors may share drinking water alone.
 - **Floating-point rounding drift:** Naive `amount / members` floating-point math loses pennies across a month, leaving settlement totals unbalanced.
@@ -32,7 +32,7 @@ Managing shared living expenses in communal flats (groceries, cooking gas, drink
 
 ### Financial Engine & Domain Logic
 - **Zero-Float Integer Arithmetic (Fils Precision):** Every monetary value is stored and computed as exact integer **Fils** (`1 AED = 100 Fils`). Indivisible splits (e.g., `AED 100.00 / 3`) use deterministic integer division and modulo remainder allocation so member shares always sum to the exact expense total (`deltaFils === 0`).
-- **Multi-Pool Expense Isolation:** Four dedicated pools — **Mess & Groceries (`MESS`)**, **Cooking Gas (`GAS`)**, **Drinking Water (`WATER`)**, and **Room Maintenance (`MAINTENANCE`)** — split expenses strictly among active members enrolled in that pool.
+- **Multi-Pool Expense Isolation:** Three dedicated pools — **Mess & Groceries (`MESS`)**, **Cooking Gas (`GAS`)**, and **Drinking Water (`WATER`)** — split expenses strictly among active members enrolled in that pool.
 - **Instant Out-of-Pocket Credit Offsets:** Logging a vendor slip immediately updates the payer's live net position (`NetPayable = PoolObligations − OutOfPocketPaid − OpeningCredit`) across the dashboard and settlement matrix.
 - **Monthly Billing Cycles & Automated Rollovers:** Room Admins can audit the settlement matrix, export a formatted **WhatsApp Settlement Summary** in one tap, and close the billing cycle — writing immutable `settlement_snapshots` and automatically rolling unsettled debits/credits forward into the next month's opening balances.
 
@@ -89,7 +89,7 @@ Normalized 7-table PostgreSQL schema ([server/src/db/schema.sql](./server/src/db
 | :--- | :--- |
 | `users` | Flatmate identities, roles (`admin`, `member`, `external`), bcrypt PIN hashes, avatars, active status |
 | `billing_cycles` | Monthly billing windows (`YYYY-MM`), open/closed status, total cycle spend in `BIGINT` fils |
-| `expense_pools` | Discrete shared pools (`MESS`, `GAS`, `WATER`, `MAINTENANCE`) |
+| `expense_pools` | Discrete shared pools (`MESS`, `GAS`, `WATER`) |
 | `pool_members` | Many-to-many active pool enrollments controlling who participates in each split |
 | `expenses` | Individual vendor slips, integer `amount_fils`, payer, pool, date, and optional receipt path |
 | `member_balances` | Live per-cycle opening balance/credit, pool obligation, out-of-pocket paid, and net payable |

@@ -37,12 +37,13 @@ export async function cleanDatabase() {
   );
   console.log(`   ✅ Initialized fresh open billing cycle: ${cycleCode} (0 fils).`);
 
-  // 3. Ensure base pools exist
+  // 3. Remove deprecated pools and ensure base pools exist
+  await db.query(`DELETE FROM expense_pools WHERE code = 'MAINTENANCE';`);
+
   const pools = [
     { code: 'MESS', name: 'Mess/Groceries', desc: 'Daily kitchen supplies, groceries, meat, and vegetables' },
-    { code: 'GAS', name: 'Cooking Gas', desc: 'Cooking gas cylinder refills and maintenance' },
+    { code: 'GAS', name: 'Cooking Gas', desc: 'Cooking gas cylinder refills and upkeep' },
     { code: 'WATER', name: 'Drinking Water', desc: '5-gallon bottled drinking water coupons and dispenser' },
-    { code: 'MAINTENANCE', name: 'Room Maintenance', desc: 'Flat cleaning supplies, consumables, and common repairs' },
   ];
 
   for (const p of pools) {
@@ -54,7 +55,7 @@ export async function cleanDatabase() {
       [p.code, p.name, p.desc]
     );
   }
-  console.log('   ✅ Base pools verified (MESS, GAS, WATER, MAINTENANCE).');
+  console.log('   ✅ Base pools verified (MESS, GAS, WATER).');
 
   // 4. Clean up uploaded receipt files and avatars from both server/uploads and root uploads
   const uploadDirs = [

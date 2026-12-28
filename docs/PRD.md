@@ -15,7 +15,6 @@ In shared living accommodations (flatshares, bachelor flats, and communal dining
 - Some members eat in the daily mess (groceries, vegetables, meat, cooking oil).
 - Some members do not eat mess meals but share utilities like cooking gas and 5-gallon drinking water bottles.
 - External or adjacent flatmates may only participate in specific utilities (e.g., sharing a commercial drinking water delivery subscription).
-- Ad-hoc flat maintenance and cleaning supplies are shared among physical residents.
 
 ### 1.2 The Core Problem
 Conventional expense apps (e.g., Splitwise, Tricount) fail in this setup due to:
@@ -33,9 +32,9 @@ A high-density, mobile-first Progressive Web App (PWA) with discrete **Expense P
 
 | Persona / Role | Example User | Pool Involvements | Responsibilities & Access Rights |
 | :--- | :--- | :--- | :--- |
-| **Admin** | User A | All Pools (`MESS`, `GAS`, `WATER`, `MAINTENANCE`) | Opens/closes monthly billing cycles; reviews receipt uploads; triggers settlement snapshots; manages user rosters and pool enrollment. |
-| **Full Resident Member** | Users B, C, D, E | All Pools (`MESS`, `GAS`, `WATER`, `MAINTENANCE`) | Daily dining and flat residency; captures receipts with mobile camera; logs out-of-pocket expenses; views personal live balance. |
-| **Utility-Only Resident** | Users F, G | `GAS`, `WATER`, `MAINTENANCE` (Excluded from `MESS`) | Physically stays in flat but cooks independently or eats outside. Must never be charged a single fil for mess grocery bills. |
+| **Admin** | User A | All Pools (`MESS`, `GAS`, `WATER`) | Opens/closes monthly billing cycles; reviews receipt uploads; triggers settlement snapshots; manages user rosters and pool enrollment. |
+| **Full Resident Member** | Users B, C, D, E | All Pools (`MESS`, `GAS`, `WATER`) | Daily dining and flat residency; captures receipts with mobile camera; logs out-of-pocket expenses; views personal live balance. |
+| **Utility-Only Resident** | Users F, G | `GAS`, `WATER` (Excluded from `MESS`) | Physically stays in flat but cooks independently or eats outside. Must never be charged a single fil for mess grocery bills. |
 | **External Utility Member**| User H | `WATER` Only | Stays in adjacent partitioned room or neighboring studio; shares the commercial 5-gallon water dispenser. Only billed for water. |
 
 ---
@@ -51,14 +50,12 @@ flowchart TD
         E1["Grocery Bill (350 AED)"] --> PoolMess["Pool: MESS"]
         E2["Gas Cylinder (120 AED)"] --> PoolGas["Pool: GAS"]
         E3["Water Delivery (80 AED)"] --> PoolWater["Pool: WATER"]
-        E4["AC Repair / Cleaning (200 AED)"] --> PoolMaint["Pool: MAINTENANCE"]
     end
 
     subgraph Enrollment["Active Pool Enrollments"]
         PoolMess --> M_Full["Members A, B, C, D, E (5 Members)"]
         PoolGas --> M_Gas["Members A, B, C, D, E, F, G (7 Members)"]
         PoolWater --> M_Water["Members A, B, C, D, E, F, G, H (8 Members)"]
-        PoolMaint --> M_Maint["Members A, B, C, D, E, F, G (7 Members)"]
     end
 ```
 
@@ -72,9 +69,6 @@ flowchart TD
 3. **`WATER` (Drinking Water):**
    - Covers: 5-gallon bottled drinking water coupons, dispenser sanitization.
    - Enrolled: Members A, B, C, D, E, F, G, H (8 participants).
-4. **`MAINTENANCE` (Flat Upkeep):**
-   - Covers: Cleaning supplies, trash bags, lightbulbs, plumbing repair, DEWA common items.
-   - Enrolled: Members A, B, C, D, E, F, G (7 participants).
 
 ---
 
@@ -138,7 +132,7 @@ The first $\text{rem}$ members (sorted deterministically by `user_id` ASC) recei
 - **US1.2:** As an admin, I want zero public registration so random outsiders cannot access or view our flat's private grocery expenses.
 
 ### Epic 2: Multi-Pool Expense Logging & Camera Capture
-- **US2.1:** As a member, I want to tap "Add Expense", pick the pool (`MESS`, `GAS`, `WATER`, `MAINTENANCE`), type the AED amount, and snap a receipt directly using my phone camera (`<input capture="environment">`).
+- **US2.1:** As a member, I want to tap "Add Expense", pick the pool (`MESS`, `GAS`, `WATER`), type the AED amount, and snap a receipt directly using my phone camera (`<input capture="environment">`).
 - **US2.2:** As a utility-only resident (User F or G), I want confidence that when Mess expenses are logged, my account balance is untouched.
 - **US2.3:** As User H (external water member), I want to see only water delivery expenses and my single fractional share.
 

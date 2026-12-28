@@ -14,7 +14,6 @@ const POOL_BREAKDOWN_ICON: Record<string, string> = {
   MESS: 'shopping_basket',
   GAS: 'local_fire_department',
   WATER: 'water_drop',
-  MAINTENANCE: 'home_repair_service',
 };
 
 export const Settlement: React.FC<SettlementProps> = ({ matrix, onCycleClosed }) => {

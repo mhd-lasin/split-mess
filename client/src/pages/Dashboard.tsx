@@ -27,10 +27,6 @@ const POOL_ICON: Record<string, { icon: string; badgeClass: string }> = {
     icon: 'water_drop',
     badgeClass: 'bg-[#37ABFF]/15 text-[#0284C7] dark:bg-[#37ABFF]/20 dark:text-[#2FDAFF]',
   },
-  MAINTENANCE: {
-    icon: 'build',
-    badgeClass: 'bg-[#12B76A]/12 text-[#12805C] dark:bg-[#12B76A]/20 dark:text-[#34D399]',
-  },
 };
 
 export const Dashboard: React.FC<DashboardProps> = ({

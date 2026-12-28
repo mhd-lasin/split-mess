@@ -14,7 +14,6 @@ import {
   ShoppingBasket,
   Flame,
   Droplets,
-  Wrench,
   PieChart,
   Users,
   MoreHorizontal,
@@ -65,8 +64,6 @@ export type IconName =
   | 'shopping_basket'
   | 'local_fire_department'
   | 'water_drop'
-  | 'build'
-  | 'home_repair_service'
   | 'pie_chart'
   | 'groups'
   | 'more_horiz'
@@ -119,8 +116,6 @@ const ICON_MAP: Record<IconName, React.ComponentType<React.SVGProps<SVGSVGElemen
   shopping_basket: ShoppingBasket,
   local_fire_department: Flame,
   water_drop: Droplets,
-  build: Wrench,
-  home_repair_service: Wrench,
   pie_chart: PieChart,
   groups: Users,
   more_horiz: MoreHorizontal,

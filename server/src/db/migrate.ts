@@ -34,12 +34,11 @@ export async function runMigrations() {
     }
   }
 
-  // Ensure the 4 default expense pools exist on a fresh production database (idempotent)
+  // Ensure the 3 default expense pools exist on a fresh production database (idempotent)
   const basePools = [
     { code: 'MESS', name: 'Mess/Groceries', desc: 'Daily kitchen supplies, groceries, meat, and vegetables' },
-    { code: 'GAS', name: 'Cooking Gas', desc: 'Cooking gas cylinder refills and maintenance' },
+    { code: 'GAS', name: 'Cooking Gas', desc: 'Cooking gas cylinder refills and upkeep' },
     { code: 'WATER', name: 'Drinking Water', desc: '5-gallon bottled drinking water coupons and dispenser' },
-    { code: 'MAINTENANCE', name: 'Room Maintenance', desc: 'Flat cleaning supplies, consumables, and common repairs' },
   ];
   for (const p of basePools) {
     await db.query(
@@ -48,6 +47,21 @@ export async function runMigrations() {
        ON CONFLICT (code) DO NOTHING;`,
       [p.code, p.name, p.desc]
     );
+  }
+
+  // Remove deprecated MAINTENANCE pool from existing databases (idempotent)
+  const maintPoolRes = await db.query(`SELECT id FROM expense_pools WHERE code = 'MAINTENANCE';`);
+  if (maintPoolRes.rowCount > 0) {
+    const maintPoolId = maintPoolRes.rows[0].id;
+    await db.query(`DELETE FROM pool_members WHERE pool_id = $1;`, [maintPoolId]);
+    const maintExpRes = await db.query(`SELECT 1 FROM expenses WHERE pool_id = $1 LIMIT 1;`, [maintPoolId]);
+    if (maintExpRes.rowCount === 0) {
+      await db.query(`DELETE FROM expense_pools WHERE id = $1;`, [maintPoolId]);
+      console.log('🗑️  Removed deprecated MAINTENANCE pool.');
+    } else {
+      await db.query(`UPDATE expense_pools SET is_active = false WHERE id = $1;`, [maintPoolId]);
+      console.log('⚠️  Deactivated deprecated MAINTENANCE pool (historical expenses preserved).');
+    }
   }
 
   // Ensure an open billing cycle exists for the current month if none is open yet

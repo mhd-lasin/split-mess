@@ -141,7 +141,6 @@ Each pool has a distinct color identifier:
 - **`MESS`:** `bg-amber-500/15 text-amber-300 border-amber-500/30`
 - **`GAS`:** `bg-orange-500/15 text-orange-300 border-orange-500/30`
 - **`WATER`:** `bg-sky-500/15 text-sky-300 border-sky-500/30`
-- **`MAINTENANCE`:** `bg-purple-500/15 text-purple-300 border-purple-500/30`
 
 ### 6.3 Camera Receipt Upload Trigger
 ```html

@@ -17,7 +17,6 @@ const POOL_CHIP_ICON: Record<string, string> = {
   MESS: 'shopping_basket',
   GAS: 'local_fire_department',
   WATER: 'water_drop',
-  MAINTENANCE: 'build',
 };
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({
